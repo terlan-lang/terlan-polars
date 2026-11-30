@@ -20,19 +20,19 @@ struct Context {
 
 child(parent: String, name: String): String ->
     if {
-        String.ends_with(parent, "/") -> String.append(parent, name);
+        parent.ends_with("/") -> parent.append(name);
         true -> String.concat([parent, "/", name])
     }.
 
 failure(message: String): Bool ->
-    let _printed = eprintln(String.append("error[polars_source_check]: ", message));
+    let _printed = eprintln(("error[polars_source_check]: ").append(message));
     false.
 
 command(context: Context, arguments: List[String]): Command ->
-    let request = Process.with_arguments(Process.command(context.compiler), arguments);
-    let located = Process.with_working_directory(request, context.repository);
-    let bounded = Process.with_timeout_ms(located, 600_000);
-    Process.with_output_limit_bytes(bounded, 16_777_216).
+    let request = (Process.command(context.compiler)).with_arguments(arguments);
+    let located = request.with_working_directory(context.repository);
+    let bounded = located.with_timeout_ms(600_000);
+    bounded.with_output_limit_bytes(16_777_216).
 
 print_output(output: Output): Unit ->
     let stdout = output.stdout;
@@ -52,12 +52,12 @@ check_output(label: String, output: Output): Bool ->
     let status = output.status;
     if {
         status == 0 -> true;
-        true -> failure(String.concat([label, " exited with status ", Int.to_string(status)]))
+        true -> failure(String.concat([label, " exited with status ", status.to_string()]))
     }.
 
 run_command(context: Context, arguments: List[String]): Bool ->
     let label = String.join(arguments, " ");
-    case Process.run(command(context, arguments)) {
+    case (command(context, arguments)).run() {
         Err(reason) -> failure(String.concat([label, ": ", reason.message]));
         Ok(output) -> check_output(label, output)
     }.
@@ -65,7 +65,7 @@ run_command(context: Context, arguments: List[String]): Bool ->
 check_file(context: Context, path: String): Bool ->
     if {
         context.mode != "scripts" -> run_command(context, ["lint", "--only", context.mode, path]);
-        String.ends_with(path, ".terls") -> if {
+        path.ends_with(".terls") -> if {
             not run_command(context, ["check", path]) -> false;
             true -> run_command(context, ["lint", path])
         };
@@ -77,9 +77,9 @@ check_files(context: Context, paths: List[String]): Bool ->
         [] -> true;
         [path | rest] ->
             if {
-                not String.ends_with(path, ".terls")
-                    and not String.ends_with(path, ".terl")
-                    and not String.ends_with(path, ".terli") -> check_files(context, rest);
+                not path.ends_with(".terls")
+                    and not path.ends_with(".terl")
+                    and not path.ends_with(".terli") -> check_files(context, rest);
                 not check_file(context, path) -> false;
                 true -> check_files(context, rest)
             }
@@ -98,7 +98,7 @@ check_roots(context: Context, roots: List[String]): Bool ->
 has_script(paths: List[String]): Bool ->
     case paths {
         [] -> false;
-        [path | rest] -> String.ends_with(path, ".terls") or has_script(rest)
+        [path | rest] -> path.ends_with(".terls") or has_script(rest)
     }.
 
 check(context: Context): Bool ->
@@ -109,7 +109,7 @@ check(context: Context): Bool ->
         Err(reason) -> failure(reason.message)
     };
     if {
-        not has_script(paths) -> failure(String.append("no Terlan scripts found in ", scripts));
+        not has_script(paths) -> failure(("no Terlan scripts found in ").append(scripts));
         context.mode != "scripts" and not check_roots(context, ["src", "test", "examples"]) -> false;
         not check_files(context, paths) -> false;
         context.mode == "scripts" -> run_command(context, ["fmt", "--check", scripts]);
@@ -129,7 +129,7 @@ entry(): Bool ->
         {Some(compiler), Some(repository), Some(mode), 3} ->
             if {
                 valid_mode(mode) -> check(Context(compiler = compiler, repository = repository, mode = mode));
-                true -> failure(String.append("unknown validation mode: ", mode))
+                true -> failure(("unknown validation mode: ").append(mode))
             };
         _ -> failure("expected <terlc> <repository> <scripts|TL0009|TL0010>")
     }.

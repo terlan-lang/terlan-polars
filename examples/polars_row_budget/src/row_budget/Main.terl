@@ -16,9 +16,9 @@ import type std.collections.List.
 csv_rows(start: Int, count: Int, suffix: String): String ->
     if {
         count == 0 -> "";
-        count == 1 -> String.concat([Int.to_string(start), suffix, "\n"]);
+        count == 1 -> String.concat([start.to_string(), suffix, "\n"]);
         true -> let half = count / 2;
-        String.append(csv_rows(start, half, suffix), csv_rows(start + half, count - half, suffix))
+        (csv_rows(start, half, suffix)).append(csv_rows(start + half, count - half, suffix))
     }.
 
 ordered(values: List[List[String]], next: Int, end: Int, width: Int): Bool ->
@@ -28,7 +28,7 @@ ordered(values: List[List[String]], next: Int, end: Int, width: Int): Bool ->
             case row {
                 [first | _cells] ->
                     if {
-                        first == Int.to_string(next) and List.length(row) == width -> ordered(rest, next + 1, end, width);
+                        first == next.to_string() and row.length() == width -> ordered(rest, next + 1, end, width);
                         true -> false
                     };
                 _ -> false
@@ -37,7 +37,7 @@ ordered(values: List[List[String]], next: Int, end: Int, width: Int): Bool ->
 
 exercise(path: String, header: String, suffix: String, count: Int, width: Int): Bool ->
     when {
-        Ok(_written) <- File.write_text(path, String.append(header, csv_rows(0, count, suffix)));
+        Ok(_written) <- File.write_text(path, header.append(csv_rows(0, count, suffix)));
         Ok(identified) <- DataFrame.open_csv_dates_identified(path, 10_000)
     } else {
         _ -> false
@@ -89,7 +89,7 @@ pub main(): Unit ->
         case Directory.create_temporary("polars-row-budget-") {
             Err(_error) -> false;
             Ok(directory) ->
-                let result = run_cases(String.append(directory, "/history.csv"));
+                let result = run_cases(directory.append("/history.csv"));
                 let cleaned =
                     case Directory.remove_all(directory) {
                         Ok(_unit) -> true;
@@ -99,5 +99,5 @@ pub main(): Unit ->
         };
     if {
         valid -> Console.println("POLARS_ROW_BUDGET_OK");
-        true -> Process.fail(Process.exit_reason(1))
+        true -> (Process.exit_reason(1)).fail()
     }.

@@ -6,7 +6,7 @@ import std.core.Result.{Err, Ok}.
 
 @test
 pub select_has_typed_result_surface(): Bool ->
-    let columns = List.new[String]();
+    let columns = List[String]();
     columns.push("name");
     when {
         Ok(df) <- DataFrame.read_csv("test/fixtures/people.csv");

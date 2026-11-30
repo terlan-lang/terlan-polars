@@ -1,0 +1,54 @@
+{
+  "date": "2026-11-30",
+  "package": "terlan-polars",
+  "base_commit": "74d678cf9a5d180c7a82ccdffdb2d2e5ed89b5e9",
+  "compiler": {
+    "version": "0.0.10",
+    "binary_sha256": "731efbf2e59c4d9a4587d0f80f513824ab9d0382dc87f9f8a67c22eb5c289534",
+    "source_head": "da563f83ec3cd151c8a65ea207c34030655b5b88",
+    "stdlib": "Current local standard-library receiver refactor, including uncommitted compiler/std changes; this is not verification against the published 0.0.10 distribution."
+  },
+  "migration": "Prefer receiver declarations for type-owned operations and receiver calls for standard-library capabilities; replace removed factories with constructors. Preserve native ownership and explicit disposal.",
+  "source_sha256": {
+    "examples/iris_dataset_audit/src/iris_dataset_audit/Main.terl": "045f9017df88b692c3d6c79e72985af5b95ede0920fa6a5a0b2b404d10a5bf54",
+    "examples/loaded_helper_project/src/terlan_polars_loaded/Main.terl": "4c89b0b1abfe77d79fa65bc83048fdb9f1d108ee608fe74e0337cf2190799838",
+    "examples/polars_advanced_relational/src/polars_advanced_relational/Main.terl": "3767215acebb54ce0e93b574f6edaac06eebd2e379f312de4dbad48d917649d1",
+    "examples/polars_csv_cursor_errors/src/cursor_errors/Main.terl": "e07d620c1798f2ece03114e0df90ebfab6f33c7ac2f4fc98e6160cbf0eb8c2ce",
+    "examples/polars_expression_namespaces/src/polars_expression_namespaces/Main.terl": "9bb3b41ec21d9bda660a421ff60726161ffd96122ff9e8e81554256b80298dd6",
+    "examples/polars_expressions/src/polars_expressions/Aggregation.terl": "886a08415717efdad525236768bcc77dd658c73dda5adf870c33dab34bfc85b5",
+    "examples/polars_expressions/src/polars_expressions/Casting.terl": "e6dbaf16bc649b8107bf555b72085d1170203fbf0de657c516b78de6dffeb70b",
+    "examples/polars_expressions/src/polars_expressions/ColumnSelections.terl": "7bca0a08fd29c80bc02a3d1f541faa4ea42fc42a0fe2871a1bde655ff4f9bdb4",
+    "examples/polars_expressions/src/polars_expressions/ExpressionExpansion.terl": "8a03c43e0b6754203fd33382ae17d024a520f13cba559cc923cb15b57f64dee3",
+    "examples/polars_expressions/src/polars_expressions/Folds.terl": "13a0217c296166f87d5b3a64cf5a04723cd1dca2e3728abda96c40b054864bd7",
+    "examples/polars_expressions/src/polars_expressions/MissingData.terl": "35e4cdd41ae0c236332d9621075f552815833ac0656df48f1545afc8fcf9a3f4",
+    "examples/polars_expressions/src/polars_expressions/Operations.terl": "5a605b2937814ddb6ac786fa7f9237b5527fdc4106695587ff6d6fe0235ff790",
+    "examples/polars_expressions/src/polars_expressions/Strings.terl": "312b91dc2886d04de6c3d3503b5a0ba0cf0b03e64a8323c62e7f32c7479f48f5",
+    "examples/polars_expressions/src/polars_expressions/Structs.terl": "12c84b9fc89247adf4abf60076acd09e62b54d12fcf6ff32e96a1318a2d86dbc",
+    "examples/polars_expressions/src/polars_expressions/Window.terl": "3754a5bc8dc4e07dac58474b632a1f587e75113f0df29c3a939b9e76de55853a",
+    "examples/polars_getting_started/src/polars_getting_started/Main.terl": "0b458e801900b5a228d4cd6e407e3c25edcd2f8830e7e23e61664ada4b2d7e6a",
+    "examples/polars_lazy_full/src/polars_lazy_full/Main.terl": "c4dc3a210f93548e4071151527056a125cfb1ba386be19d4089ef1bf5289a786",
+    "examples/polars_relational/src/polars_relational/Main.terl": "ac39abc0d1fe72d5bca7f991f945fd0460ab8aa9f2dbd7c9356607c0ed932e1b",
+    "examples/polars_reshape/src/polars_reshape/Main.terl": "d85afcd1791c1119278dd57c931a594cd73bd626d6cda063305c31eb413bd3a4",
+    "examples/polars_row_budget/src/row_budget/Main.terl": "e2e8fd2b25a72846ee2a850e8f9c8e2007c7e63a6ad571bd7c100e382080ca93",
+    "examples/polars_series/src/polars_series/Main.terl": "405ae441ba5603f5142dd01104dcee90b44c5750687d4f4026e06e9c85aac001",
+    "scripts/CheckImmutableMlInterop.terls": "59fe333584ca9d38d3167321697e637545d7229ba6a933d455cdf35dbb2cb379",
+    "scripts/CheckNdarrayPytorchInterop.terls": "000700da977ea6ca9e5db38ce03192b0b5aed3a662de8feaedcf66c3fcb07d56",
+    "scripts/CheckPytorchInterop.terls": "d515892b1f290d00216a4790c9ed80d9819bf72d93faa6b461852d8014c673a3",
+    "scripts/CheckSources.terls": "69962fd95a719e0f2bafd352d8e4ba212de39f89545a12075a21e91d664d6a62",
+    "src/polars/DataFrame.terl": "533c6cf6c8874b4a1489a9f007180ea83cd2b050c26bcbe823c903e409630e64",
+    "test/DataFrameConstructionTest.terl": "0f738e68285b6761630f0882a5a5dca05aa7484ce9d927b1753acebbf850bc1b",
+    "test/DataFrameSelectTest.terl": "5457351af6c324650fd818d7765017fa35e8e3beeab019c02b52e412b8a7f653",
+    "test/RowTransportTest.terl": "87578fe6278d7cec1189462d4e3a749dd36209e93810ff410c5071fb09b10b8b",
+    "test/TableStyleTest.terl": "47cca9cbe8573765738d5095ac8eb857db16a6a09a3a3ec399a94813b5241a99"
+  },
+  "tests": {
+    "modules": 34,
+    "passed": 82,
+    "failed": 0,
+    "force_rerun": true,
+    "log_sha256": "afc8ff2a8964bc38c38decf54dba9c1f722c100163926a44cd7dfcc1ae59c6f5"
+  },
+  "known_exceptions": [
+    "datetime_type(DatetimeUnit, String) remains a target-directed factory, exempt under the documented receiver ownership policy; TL0507 currently flags it."
+  ]
+}

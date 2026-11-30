@@ -10,7 +10,7 @@ import type polars.DataFrame.{ColumnSchema}.
 import type polars.{DataFrame}.
 
 pub selected_height_is_two(df: DataFrame): Bool ->
-    let columns = List.new();
+    let columns = List();
     let _pushed = columns.push("name");
     let _pushed = columns.push("city");
     case select(df, columns) {
@@ -72,7 +72,7 @@ pub grouped_count_is_materialized(): Bool ->
     case read_csv("test/fixtures/groups.csv") {
         Err(_error) -> false;
         Ok(df) ->
-            let keys = List.new();
+            let keys = List();
             let _pushed = keys.push("city");
             let valid =
                 case group_count(df, keys) {
@@ -92,7 +92,7 @@ pub lazy_query_collects(): Bool ->
         Ok(df) ->
             let plan = lazy(df);
             let filtered = where_eq(plan, "age", 85);
-            let columns = List.new();
+            let columns = List();
             let _pushed = columns.push("name");
             let _pushed = columns.push("age");
             let projected = project(filtered, columns);

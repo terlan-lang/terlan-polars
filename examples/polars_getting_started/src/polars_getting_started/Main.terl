@@ -10,7 +10,7 @@ import type polars.DataFrame.{DataFrame, Expr}.
 import type std.collections.List.
 
 pub one(value: Expr): List[Expr] ->
-    let values = List.new();
+    let values = List();
     let _pushed = values.push(value);
     values.
 
@@ -25,7 +25,7 @@ pub three(first: Expr, second: Expr, third: Expr): List[Expr] ->
     values.
 
 pub names(first: String): List[String] ->
-    let values = List.new();
+    let values = List();
     let _pushed = values.push(first);
     values.
 

@@ -15,12 +15,12 @@ import type polars.DataFrame.CsvBatchCursor.
 large_record(text: String, remaining: Int): String ->
     if {
         remaining == 0 -> text;
-        true -> large_record(String.append(text, text), remaining - 1)
+        true -> large_record(text.append(text), remaining - 1)
     }.
 
 batch_error(cursor: CsvBatchCursor, expected: String): Bool ->
     case DataFrame.csv_next_batch(cursor) {
-        Err(error) -> Atom.to_string(error.code) == expected;
+        Err(error) -> error.code.to_string() == expected;
         Ok(None) -> false;
         Ok(Some(frame)) ->
             let _disposed = DataFrame.dispose(frame);
@@ -29,7 +29,7 @@ batch_error(cursor: CsvBatchCursor, expected: String): Bool ->
 
 invalid_size(path: String): Bool ->
     case DataFrame.open_csv_dates_identified(path, 0) {
-        Err(error) -> Atom.to_string(error.code) == "csv_batch_size";
+        Err(error) -> error.code.to_string() == "csv_batch_size";
         Ok(value) ->
             let _disposed = DataFrame.dispose_csv_cursor(value.cursor);
             false
@@ -62,7 +62,7 @@ end_of_stream(path: String): Bool ->
     }.
 
 exercise(directory: String): Bool ->
-    let path = String.append(directory, "/history.csv");
+    let path = directory.append("/history.csv");
     let size_valid = invalid_size(path);
     let oversized = String.concat(["value\n", large_record("x", 20), "\n"]);
     let record_valid =
@@ -92,5 +92,5 @@ pub main(): Unit ->
         };
     if {
         valid -> Console.println("POLARS_CURSOR_SEALED_ERRORS_OK");
-        true -> Process.fail(Process.exit_reason(1))
+        true -> (Process.exit_reason(1)).fail()
     }.

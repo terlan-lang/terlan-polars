@@ -9,7 +9,7 @@ import type polars.DataFrame.{DataFrame, Expr}.
 import type std.collections.List.
 
 pub expressions(): List[Expr] ->
-    List.new().
+    List().
 
 pub append(values: List[Expr], value: Expr): List[Expr] ->
     values.push(value);

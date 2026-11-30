@@ -11,7 +11,7 @@ import type std.collections.List.
 import type std.core.{Error, Result}.
 
 pub expressions(): List[Expr] ->
-    List.new().
+    List().
 
 pub append(values: List[Expr], value: Expr): List[Expr] ->
     values.push(value);
@@ -21,7 +21,7 @@ pub one(value: Expr): List[Expr] ->
     append(expressions(), value).
 
 pub strings(value: String): List[String] ->
-    let values = List.new();
+    let values = List();
     let _pushed = values.push(value);
     values.
 

@@ -11,38 +11,38 @@ import type std.collections.List.
 import type std.core.{Error, Result}.
 
 pub strings(value: String): List[String] ->
-    let values = List.new();
+    let values = List();
     let _pushed = values.push(value);
     values.
 
 pub strings2(first: String, second: String): List[String] ->
-    let values = List.new();
+    let values = List();
     let _pushed = values.push(first);
     let _pushed = values.push(second);
     values.
 
 pub bools(value: Bool): List[Bool] ->
-    let values = List.new();
+    let values = List();
     let _pushed = values.push(value);
     values.
 
 pub bools2(first: Bool, second: Bool): List[Bool] ->
-    let values = List.new();
+    let values = List();
     let _pushed = values.push(first);
     let _pushed = values.push(second);
     values.
 
 pub ints2(first: Int, second: Int): List[Int] ->
-    let values = List.new();
+    let values = List();
     let _pushed = values.push(first);
     let _pushed = values.push(second);
     values.
 
 pub no_strings(): List[String] ->
-    List.new().
+    List().
 
 pub expressions(value: Expr): List[Expr] ->
-    let values = List.new();
+    let values = List();
     let _pushed = values.push(value);
     values.
 

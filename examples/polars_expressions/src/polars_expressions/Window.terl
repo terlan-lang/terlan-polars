@@ -8,7 +8,7 @@ import type polars.DataFrame.{DataFrame, Expr}.
 import type std.collections.List.
 
 pub expressions(): List[Expr] ->
-    List.new().
+    List().
 
 pub append(values: List[Expr], value: Expr): List[Expr] ->
     values.push(value);
@@ -103,7 +103,7 @@ pub filtered_and_sorted(df: DataFrame): Bool ->
     }.
 
 pub two_strings(first: String, second: String): List[String] ->
-    let values = List.new();
+    let values = List();
     let _pushed = values.push(first);
     let _pushed = values.push(second);
     values.

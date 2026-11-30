@@ -11,20 +11,20 @@ import type std.collections.List.
 import type std.core.{Error, Result}.
 
 pub strings(value: String): List[String] ->
-    let values = List.new();
+    let values = List();
     let _pushed = values.push(value);
     values.
 
 pub no_strings(): List[String] ->
-    List.new().
+    List().
 
 pub expressions(value: Expr): List[Expr] ->
-    let values = List.new();
+    let values = List();
     let _pushed = values.push(value);
     values.
 
 pub no_expressions(): List[Expr] ->
-    List.new().
+    List().
 
 pub matches(result: Result[DataFrame, Error], expected_height: Int, expected_width: Int): Bool ->
     case result {

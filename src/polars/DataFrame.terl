@@ -78,7 +78,7 @@ csv_cursor_sha256(cursor: CsvBatchCursor): String ->
  * A parse error poisons the cursor; dispose it instead of retrying.
  * Batches remain valid after cursor disposal. Retaining batches retains memory.
  */
-pub csv_next_batch(cursor: CsvBatchCursor): Result[Option[DataFrame], Error] ->
+pub (cursor: CsvBatchCursor) csv_next_batch(): Result[Option[DataFrame], Error] ->
     case csv_next_batch_native(cursor) {
         Ok(frame) -> Ok(Some(frame));
         Err(error) ->
@@ -96,7 +96,7 @@ csv_next_batch_native(cursor: CsvBatchCursor): Result[DataFrame, Error] ->
  * Closes the private snapshot; does not dispose caller-owned batch frames.
  */
 @compiler.native {polars.csv_cursor.dispose}
-pub dispose_csv_cursor(cursor: CsvBatchCursor): Unit ->
+pub (cursor: CsvBatchCursor) dispose_csv_cursor(): Unit ->
     native.
 
 /**
@@ -1093,7 +1093,7 @@ pub define_udf(_arity: Int, _output_type: NestedDataType, _template: Expr): Resu
  * Applies an expression UDF to an exact list of expression arguments.
  */
 @compiler.native {polars.expr.apply_udf}
-pub apply_udf(_udf: ExprUdf, _arguments: List[Expr]): Result[Expr, Error] ->
+pub (_udf: ExprUdf) apply_udf(_arguments: List[Expr]): Result[Expr, Error] ->
     native.
 
 /**
@@ -1157,23 +1157,23 @@ pub selector_first(): Expr ->
     native.
 
 @compiler.native {polars.expr.selector_union}
-pub selector_union(_left: Expr, _right: Expr): Expr ->
+pub (_left: Expr) selector_union(_right: Expr): Expr ->
     native.
 
 @compiler.native {polars.expr.selector_intersection}
-pub selector_intersection(_left: Expr, _right: Expr): Expr ->
+pub (_left: Expr) selector_intersection(_right: Expr): Expr ->
     native.
 
 @compiler.native {polars.expr.selector_difference}
-pub selector_difference(_left: Expr, _right: Expr): Expr ->
+pub (_left: Expr) selector_difference(_right: Expr): Expr ->
     native.
 
 @compiler.native {polars.expr.selector_exclusive_or}
-pub selector_exclusive_or(_left: Expr, _right: Expr): Expr ->
+pub (_left: Expr) selector_exclusive_or(_right: Expr): Expr ->
     native.
 
 @compiler.native {polars.expr.selector_complement}
-pub selector_complement(_selector: Expr): Expr ->
+pub (_selector: Expr) selector_complement(): Expr ->
     native.
 
 /**
@@ -1201,14 +1201,14 @@ pub concat_list(_expressions: List[Expr]): Expr ->
  * Generates one integer range from scalar start and end expressions.
  */
 @compiler.native {polars.expr.int_range}
-pub int_range[T](_start: Expr, _end: Expr, _step: Int, _data_type: T)[DataTypeValue[T]]: Expr ->
+pub (_start: Expr) int_range[T](_end: Expr, _step: Int, _data_type: T)[DataTypeValue[T]]: Expr ->
     native.
 
 /**
  * Generates one integer range per row using expression-valued steps.
  */
 @compiler.native {polars.expr.int_ranges}
-pub int_ranges[T](_start: Expr, _end: Expr, _step: Expr, _data_type: T)[DataTypeValue[T]]: Expr ->
+pub (_start: Expr) int_ranges[T](_end: Expr, _step: Expr, _data_type: T)[DataTypeValue[T]]: Expr ->
     native.
 
 /**
@@ -1250,7 +1250,7 @@ pub date(_iso: String): Expr ->
  * Builds Date values from year, month, and day expressions.
  */
 @compiler.native {polars.expr.date_components}
-pub date(_year: Expr, _month: Expr, _day: Expr): Expr ->
+pub (_year: Expr) date(_month: Expr, _day: Expr): Expr ->
     native.
 
 /**
@@ -1386,22 +1386,21 @@ pub (_expr: Expr) month_end(): Expr ->
  * Generates one Date range using a Polars duration string.
  */
 @compiler.native {polars.expr.date_range}
-pub date_range(_start: Expr, _end: Expr, _interval: String, _closed: String): Expr ->
+pub (_start: Expr) date_range(_end: Expr, _interval: String, _closed: String): Expr ->
     native.
 
 /**
  * Generates one Date range per input row.
  */
 @compiler.native {polars.expr.date_ranges}
-pub date_ranges(_start: Expr, _end: Expr, _interval: String, _closed: String): Expr ->
+pub (_start: Expr) date_ranges(_end: Expr, _interval: String, _closed: String): Expr ->
     native.
 
 /**
  * Generates one Datetime range; an empty timezone keeps the value timezone-naive.
  */
 @compiler.native {polars.expr.datetime_range}
-pub datetime_range(
-    _start: Expr,
+pub (_start: Expr) datetime_range(
     _end: Expr,
     _interval: String,
     _closed: String,
@@ -1414,8 +1413,7 @@ pub datetime_range(
  * Generates one Datetime range per input row.
  */
 @compiler.native {polars.expr.datetime_ranges}
-pub datetime_ranges(
-    _start: Expr,
+pub (_start: Expr) datetime_ranges(
     _end: Expr,
     _interval: String,
     _closed: String,
@@ -1428,14 +1426,14 @@ pub datetime_ranges(
  * Generates one Time range.
  */
 @compiler.native {polars.expr.time_range}
-pub time_range(_start: Expr, _end: Expr, _interval: String, _closed: String): Expr ->
+pub (_start: Expr) time_range(_end: Expr, _interval: String, _closed: String): Expr ->
     native.
 
 /**
  * Generates one Time range per input row.
  */
 @compiler.native {polars.expr.time_ranges}
-pub time_ranges(_start: Expr, _end: Expr, _interval: String, _closed: String): Expr ->
+pub (_start: Expr) time_ranges(_end: Expr, _interval: String, _closed: String): Expr ->
     native.
 
 /**
@@ -1459,7 +1457,7 @@ pub datetime(_components: List[Expr], _time_unit: String, _time_zone: String): E
  * Repeats a value expression `n` times and keeps the value expression's name.
  */
 @compiler.native {polars.expr.repeat}
-pub repeat(_value: Expr, _n: Expr): Expr ->
+pub (_value: Expr) repeat(_n: Expr): Expr ->
     native.
 
 /**
@@ -1845,7 +1843,7 @@ pub (_left: Expr) logical_or(_right: Expr): Expr ->
  * Vectorized conditional expression.
  */
 @compiler.native {polars.expr.when_then_otherwise}
-pub when_then_otherwise(_predicate: Expr, _truthy: Expr, _falsy: Expr): Expr ->
+pub (_predicate: Expr) when_then_otherwise(_truthy: Expr, _falsy: Expr): Expr ->
     native.
 
 /**
@@ -2856,11 +2854,11 @@ pub (_expr: Expr) histogram_bins(_bins: Expr, _include_category: Bool, _include_
     native.
 
 @compiler.native {polars.expr.fold_sum}
-pub fold_sum(_initial: Expr, _expressions: List[Expr]): Expr ->
+pub (_initial: Expr) fold_sum(_expressions: List[Expr]): Expr ->
     native.
 
 @compiler.native {polars.expr.fold_product}
-pub fold_product(_initial: Expr, _expressions: List[Expr]): Expr ->
+pub (_initial: Expr) fold_product(_expressions: List[Expr]): Expr ->
     native.
 
 @compiler.native {polars.expr.sum_horizontal}
@@ -4689,7 +4687,7 @@ rows_window(
             Ok(left) ->
                 case rows_window(df, offset + half, count - half, capacity) {
                     Err(error) -> Err(error);
-                    Ok(right) -> Ok(List.concat(left, right))
+                    Ok(right) -> Ok(left.concat(right))
                 }
         }
     }.
@@ -4823,7 +4821,7 @@ pub sql_table_identifiers(
  * Releases a SQL context and all registrations owned by it.
  */
 @compiler.native {polars.sql_context.dispose}
-pub dispose_sql_context(_context: SqlContext): Unit ->
+pub (_context: SqlContext) dispose_sql_context(): Unit ->
     native.
 
 /**
@@ -5074,7 +5072,7 @@ pub (_set: DataFrameSet) dataframe_set_get(_index: Int): Result[DataFrame, Error
  * Releases a DataFrame set without disposing frames previously extracted from it.
  */
 @compiler.native {polars.dataframe_set.dispose}
-pub dispose_dataframe_set(_set: DataFrameSet): Unit ->
+pub (_set: DataFrameSet) dispose_dataframe_set(): Unit ->
     native.
 
 /**
@@ -6979,7 +6977,7 @@ pub (_plan: LazyFrame) lazy_pivot(
  * Creates an owned lazy-plan set containing one plan.
  */
 @compiler.native {polars.lazy_frame_set.new}
-pub lazyframe_set_new(_plan: LazyFrame): Result[LazyFrameSet, Error] ->
+pub (_plan: LazyFrame) lazyframe_set_new(): Result[LazyFrameSet, Error] ->
     native.
 
 /**
@@ -7021,7 +7019,7 @@ pub (_set: LazyFrameSet) collect_all_with_engine(_engine: String): Result[DataFr
  * Releases a lazy-plan set without releasing its source plans.
  */
 @compiler.native {polars.lazy_frame_set.dispose}
-pub dispose_lazyframe_set(_set: LazyFrameSet): Unit ->
+pub (_set: LazyFrameSet) dispose_lazyframe_set(): Unit ->
     native.
 
 /**

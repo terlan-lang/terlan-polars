@@ -26,7 +26,7 @@ pub schema_is_valid(df: DataFrame): Bool ->
     }.
 
 pub class_balance_is_valid(df: DataFrame): Bool ->
-    let keys = List.new();
+    let keys = List();
     keys.push("species");
     case group_count(df, keys) {
         Err(_error) -> false;
@@ -49,7 +49,7 @@ pub class_balance_is_valid(df: DataFrame): Bool ->
     }.
 
 pub feature_projection_is_valid(df: DataFrame): Bool ->
-    let columns = List.new();
+    let columns = List();
     columns.push("sepal_length_cm");
     columns.push("sepal_width_cm");
     columns.push("petal_length_cm");
@@ -70,7 +70,7 @@ pub feature_projection_is_valid(df: DataFrame): Bool ->
 pub lazy_setosa_partition_is_valid(df: DataFrame): Bool ->
     let plan = lazy(df);
     let filtered = where_eq(plan, "species", "Iris-setosa");
-    let columns = List.new();
+    let columns = List();
     columns.push("sepal_length_cm");
     columns.push("sepal_width_cm");
     columns.push("petal_length_cm");

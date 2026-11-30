@@ -36,12 +36,12 @@ file_result(result: Result[Unit, FileError]): Result[Unit, String] ->
 
 child(parent: String, name: String): String ->
     if {
-        String.ends_with(parent, "/") -> String.append(parent, name);
-        true -> String.append(parent, String.append("/", name))
+        parent.ends_with("/") -> parent.append(name);
+        true -> parent.append(("/").append(name))
     }.
 
 failure(message: String): Bool ->
-    let _printed = eprintln(String.append("error[immutable_ml_interop]: ", message));
+    let _printed = eprintln(("error[immutable_ml_interop]: ").append(message));
     false.
 
 option_failure(message: String): Option[String] ->
@@ -53,19 +53,10 @@ output_failure(message: String): Option[Output] ->
     None.
 
 bounded(program: String, arguments: List[String], working_directory: String): Command ->
-    Process.with_output_limit_bytes(
-        Process.with_timeout_ms(
-            Process.with_working_directory(
-                Process.with_arguments(Process.command(program), arguments),
-                working_directory,
-            ),
-            Process.limits().maximum_timeout_ms,
-        ),
-        16_777_216,
-    ).
+    ((((Process.command(program)).with_arguments(arguments)).with_working_directory(working_directory,)).with_timeout_ms(Process.limits().maximum_timeout_ms,)).with_output_limit_bytes(16_777_216,).
 
 run_output(command: Command): Option[Output] ->
-    case Process.run(command) {
+    case command.run() {
         Err(reason) -> output_failure(reason.message);
         Ok(output) ->
             if {
@@ -84,21 +75,18 @@ git(repository: String, arguments: List[String]): Command ->
     bounded("git", arguments, repository).
 
 commit(repository: String, name: String): Command ->
-    Process.with_environment(
-        git(
+    (git(
             repository,
             [
                 "commit",
                 "--quiet",
                 "-m",
-                String.append("immutable ", String.append(name, " interop snapshot")),
+                ("immutable ").append(name.append(" interop snapshot")),
             ],
-        ),
-        [
+        )).with_environment([
             Process.environment_entry("GIT_AUTHOR_DATE", "2000-01-01T00:00:00Z"),
             Process.environment_entry("GIT_COMMITTER_DATE", "2000-01-01T00:00:00Z"),
-        ],
-    ).
+        ],).
 
 copy_package(source: String, repository: String): Bool ->
     when {
@@ -149,8 +137,8 @@ write_pinned_ndarray(path: String, source: String, repositories: String, pinned:
             ["ndarray = { git = \"", child(repositories, "ndarray"), "\", rev = \"", pinned, "\" }"],
         );
     if {
-        not String.contains(source, development) -> failure("PyTorch snapshot must declare the reviewed ndarray workspace dependency");
-        true -> case File.write_text(path, String.replace(source, development, immutable)) {
+        not source.contains(development) -> failure("PyTorch snapshot must declare the reviewed ndarray workspace dependency");
+        true -> case File.write_text(path, source.replace(development, immutable)) {
             Err(reason) -> failure(reason.message);
             Ok(Unit) -> true
         }
@@ -183,7 +171,7 @@ snapshot_package(
         true -> case run_output(git(repository, ["rev-parse", "HEAD"])) {
             None -> None;
             Some(output) ->
-                let revision = String.trim(output.stdout);
+                let revision = output.stdout.trim();
                 if {
                     revision == "" -> option_failure("git returned an empty package revision");
                     true -> Some(revision)
@@ -250,38 +238,29 @@ stage_consumer(
     true.
 
 fetch_command(terlc: String, consumer: String): Command ->
-    Process.with_environment(
-        bounded(terlc, ["package", "fetch", consumer], consumer),
-        [Process.environment_entry("CARGO_NET_OFFLINE", "true")],
-    ).
+    (bounded(terlc, ["package", "fetch", consumer], consumer)).with_environment([Process.environment_entry("CARGO_NET_OFFLINE", "true")],).
 
 lockfile_valid(consumer: String): Bool ->
     case File.read_text(child(consumer, "terlan.lock")) {
         Err(reason) -> failure(reason.message);
         Ok(lockfile) ->
             if {
-                not String.contains(lockfile, "name = \"terlan-polars\"") -> failure("lockfile omits terlan-polars");
-                not String.contains(lockfile, "name = \"terlan-ndarray\"") -> failure("lockfile omits terlan-ndarray");
-                not String.contains(lockfile, "name = \"terlan-pytorch-cxx\"") -> failure("lockfile omits terlan-pytorch-cxx");
+                not lockfile.contains("name = \"terlan-polars\"") -> failure("lockfile omits terlan-polars");
+                not lockfile.contains("name = \"terlan-ndarray\"") -> failure("lockfile omits terlan-ndarray");
+                not lockfile.contains("name = \"terlan-pytorch-cxx\"") -> failure("lockfile omits terlan-pytorch-cxx");
                 true -> true
             }
     }.
 
 cache_only_test_command(terlc: String, consumer: String, libtorch: String): Command ->
-    Process.with_environment(
-        Process.without_environment(
-            bounded(terlc, ["test", child(consumer, "tests")], consumer),
-            [
+    ((bounded(terlc, ["test", child(consumer, "tests")], consumer)).without_environment([
                 "TERLAN_POLARS_NATIVE_BOUNDARY_HELPER_PATH",
                 "TERLAN_NDARRAY_NATIVE_BOUNDARY_HELPER_PATH",
                 "TERLAN_PYTORCH_NATIVE_BOUNDARY_HELPER_PATH",
-            ],
-        ),
-        [
+            ],)).with_environment([
             Process.environment_entry("CARGO_NET_OFFLINE", "true"),
             Process.environment_entry("LIBTORCH", libtorch),
-        ],
-    ).
+        ],).
 
 fetch_and_test(terlc: String, repositories: String, consumer: String, libtorch: String): Bool ->
     if {

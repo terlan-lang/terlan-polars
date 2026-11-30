@@ -17,7 +17,7 @@ pub checked(label: String, value: Bool): Bool ->
     }.
 
 pub expressions(): List[Expr] ->
-    List.new().
+    List().
 
 pub append(values: List[Expr], value: Expr): List[Expr] ->
     values.push(value);

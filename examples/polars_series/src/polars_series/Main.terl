@@ -12,82 +12,82 @@ import type std.core.Option.{Option}.
 import type std.core.{Error, Result}.
 
 pub values(): List[String] ->
-    let result = List.new();
+    let result = List();
     let _pushed = result.push("1");
     let _pushed = result.push("2");
     let _pushed = result.push("3");
     result.
 
 pub ints(): List[Int] ->
-    let values = List.new();
+    let values = List();
     let _pushed = values.push(1);
     let _pushed = values.push(2);
     let _pushed = values.push(3);
     values.
 
 pub duplicate_ints(): List[Int] ->
-    let values = List.new();
+    let values = List();
     let _pushed = values.push(1);
     let _pushed = values.push(1);
     let _pushed = values.push(2);
     values.
 
 pub floats(): List[Float] ->
-    let values = List.new();
+    let values = List();
     let _pushed = values.push(1.5);
     let _pushed = values.push(2.25);
     values.
 
 pub bools(): List[Bool] ->
-    let values = List.new();
+    let values = List();
     let _pushed = values.push(true);
     let _pushed = values.push(false);
     values.
 
 pub expressions(value: Expr): List[Expr] ->
-    let values = List.new();
+    let values = List();
     let _pushed = values.push(value);
     values.
 
 pub nullable_ints(): List[Option[Int]] ->
-    let values = List.new();
+    let values = List();
     let _pushed = values.push(Some(1));
     let _pushed = values.push(None);
     let _pushed = values.push(Some(3));
     values.
 
 pub all_null_ints(): List[Option[Int]] ->
-    let values = List.new();
+    let values = List();
     let _pushed = values.push(None);
     let _pushed = values.push(None);
     values.
 
 pub nullable_dates(): List[Option[String]] ->
-    let values = List.new();
+    let values = List();
     let _pushed = values.push(Some("2024-01-02"));
     let _pushed = values.push(None);
     values.
 
 pub datetimes(): List[String] ->
-    let values = List.new();
+    let values = List();
     let _pushed = values.push("2024-01-02T03:04:05");
     let _pushed = values.push("2024-02-03T04:05:06.123456");
     values.
 
 pub nullable_datetimes(): List[Option[String]] ->
-    let values = List.new();
+    let values = List();
     let _pushed = values.push(Some("2024-01-02T03:04:05"));
     let _pushed = values.push(None);
     values.
 
 pub data_type_fields(): List[DataTypeField] ->
-    let values = List.new();
+    let values = List();
     let _pushed = values.push(data_type_field("id", Int64));
     let _pushed = values.push(data_type_field("tags", list_type(Utf8)));
     values.
 
 pub size_categories(): List[String] ->
-    let values = List.new();
+    let values = List();
     let _pushed = values.push("small");
     let _pushed = values.push("medium");
     let _pushed = values.push("large");

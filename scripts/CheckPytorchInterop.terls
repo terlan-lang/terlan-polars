@@ -29,12 +29,12 @@ file_result(result: Result[Unit, FileError]): Result[Unit, String] ->
 
 child(parent: String, name: String): String ->
     if {
-        String.ends_with(parent, "/") -> String.append(parent, name);
-        true -> String.append(parent, String.append("/", name))
+        parent.ends_with("/") -> parent.append(name);
+        true -> parent.append(("/").append(name))
     }.
 
 failure(message: String): Bool ->
-    let _printed = eprintln(String.append("error[polars_pytorch_interop]: ", message));
+    let _printed = eprintln(("error[polars_pytorch_interop]: ").append(message));
     false.
 
 manifest(polars: String, pytorch: String): String ->
@@ -58,25 +58,10 @@ manifest(polars: String, pytorch: String): String ->
     ).
 
 test_command(terlc: String, consumer: String, iris: String): Command ->
-    Process.with_output_limit_bytes(
-        Process.with_timeout_ms(
-            Process.with_environment(
-                Process.with_working_directory(
-                    Process.with_arguments(
-                        Process.command(terlc),
-                        ["test", child(consumer, "tests")],
-                    ),
-                    consumer,
-                ),
-                [Process.environment_entry("TERLAN_POLARS_IRIS_CSV", iris)],
-            ),
-            Process.limits().maximum_timeout_ms,
-        ),
-        16_777_216,
-    ).
+    (((((Process.command(terlc)).with_arguments(["test", child(consumer, "tests")],)).with_working_directory(consumer,)).with_environment([Process.environment_entry("TERLAN_POLARS_IRIS_CSV", iris)],)).with_timeout_ms(Process.limits().maximum_timeout_ms,)).with_output_limit_bytes(16_777_216,).
 
 run_test(terlc: String, consumer: String, iris: String): Bool ->
-    case Process.run(test_command(terlc, consumer, iris)) {
+    case (test_command(terlc, consumer, iris)).run() {
         Err(reason) -> failure(reason.message);
         Ok(output) ->
             if {

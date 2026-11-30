@@ -5,7 +5,7 @@ import std.collections.List.
 import std.core.Result.{Err, Ok}.
 
 pub columns(value: String): List[String] ->
-    let result = List.new();
+    let result = List();
     result.push(value);
     result.
 

@@ -12,33 +12,33 @@ pub string_rows(value: List[List[String]]): List[List[String]] ->
 
 @test
 pub from_rows_constructs_data_and_validates_row_widths(): Bool ->
-    let columns = strings(List.new());
+    let columns = strings(List());
     columns.push("name");
     columns.push("city");
-    let first = strings(List.new());
-    (first.push("Ada"); first.push("London"); let second = strings(List.new());
-(second.push("Grace"); second.push("Arlington"); let rows = string_rows(List.new());
+    let first = strings(List());
+    (first.push("Ada"); first.push("London"); let second = strings(List());
+(second.push("Grace"); second.push("Arlington"); let rows = string_rows(List());
 (rows.push(first); rows.push(second); let constructed =
     case from_rows(columns, rows) {
         Err(_error) -> false;
         Ok(df) ->
-            let valid = height(df) == 2 and width(df) == 2;
-            let _disposed_at_2387 = dispose(df);
+            let valid = df.height() == 2 and df.width() == 2;
+            let _disposed_at_2387 = df.dispose();
             valid
     };
-let empty_columns = strings(List.new());
-(empty_columns.push("name"); empty_columns.push("city"); let empty_rows = string_rows(List.new());
+let empty_columns = strings(List());
+(empty_columns.push("name"); empty_columns.push("city"); let empty_rows = string_rows(List());
 let empty_is_valid =
     case from_rows(empty_columns, empty_rows) {
         Err(_error) -> false;
         Ok(df) ->
-            let valid = height(df) == 0 and width(df) == 2;
-            let _disposed_at_2400 = dispose(df);
+            let valid = df.height() == 0 and df.width() == 2;
+            let _disposed_at_2400 = df.dispose();
             valid
     };
-let ragged_columns = strings(List.new());
-(ragged_columns.push("name"); ragged_columns.push("city"); let ragged_row = strings(List.new());
-(ragged_row.push("Ada"); let ragged_rows = string_rows(List.new());
+let ragged_columns = strings(List());
+(ragged_columns.push("name"); ragged_columns.push("city"); let ragged_row = strings(List());
+(ragged_row.push("Ada"); let ragged_rows = string_rows(List());
 (ragged_rows.push(ragged_row); let ragged_fails =
     case from_rows(ragged_columns, ragged_rows) {
         Err(_error) -> true;

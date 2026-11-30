@@ -8,14 +8,14 @@ import type polars.DataFrame.{DataFrame, Expr}.
 import type std.collections.List.
 
 pub expressions(): List[Expr] ->
-    List.new().
+    List().
 
 pub append(values: List[Expr], value: Expr): List[Expr] ->
     values.push(value);
     values.
 
 pub strings(first: String): List[String] ->
-    let values = List.new();
+    let values = List();
     values.push(first);
     values.
 

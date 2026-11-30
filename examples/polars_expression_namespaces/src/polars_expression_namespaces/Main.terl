@@ -11,7 +11,7 @@ import type std.collections.List.
 import type std.core.{Error, Result}.
 
 pub expressions(): List[Expr] ->
-    List.new().
+    List().
 
 pub append(values: List[Expr], value: Expr): List[Expr] ->
     values.push(value);
@@ -21,49 +21,49 @@ pub one(value: Expr): List[Expr] ->
     append(expressions(), value).
 
 pub data_types(value: DataType): List[DataType] ->
-    let values = List.new();
+    let values = List();
     let _pushed = values.push(value);
     values.
 
 pub two_strings(first: String, second: String): List[String] ->
-    let values = List.new();
+    let values = List();
     let _pushed = values.push(first);
     let _pushed = values.push(second);
     values.
 
 pub three_strings(first: String, second: String, third: String): List[String] ->
-    let values = List.new();
+    let values = List();
     let _pushed = values.push(first);
     let _pushed = values.push(second);
     let _pushed = values.push(third);
     values.
 
 pub histogram_breakpoints(): List[Float] ->
-    let values = List.new();
+    let values = List();
     let _pushed = values.push(1.0);
     let _pushed = values.push(2.5);
     let _pushed = values.push(4.0);
     values.
 
 pub cut_breakpoints(): List[Float] ->
-    let values = List.new();
+    let values = List();
     let _pushed = values.push(1.5);
     let _pushed = values.push(3.5);
     values.
 
 pub median_probability(): List[Float] ->
-    let values = List.new();
+    let values = List();
     let _pushed = values.push(0.5);
     values.
 
 pub reshape_dimensions(): List[Int] ->
-    let values = List.new();
+    let values = List();
     let _pushed = values.push(2);
     let _pushed = values.push(2);
     values.
 
 pub booleans(value: Bool): List[Bool] ->
-    let values = List.new();
+    let values = List();
     let _pushed = values.push(value);
     values.
 
