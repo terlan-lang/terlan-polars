@@ -12,9 +12,9 @@ pub weighted_rolling_executes_through_native_boundary(): Bool ->
         _ -> false
     };
     (let expression = alias(rolling_sum_weighted(col("value"), 3, 3, false, [1.0, 2.0, 3.0]), "weighted");
-(when {
+when {
     Ok(weighted) <- select_exprs(frame, [expression])
 } else {
     _ -> false
 };
-(let valid = height(weighted) == 4 and width(weighted) == 1; let _disposed_at_2317 = dispose(weighted); let _disposed_at_2318 = dispose(frame); let _disposed_series = dispose_series(series); valid))).
+(let valid = height(weighted) == 4 and width(weighted) == 1; let _disposed_at_2317 = dispose(weighted); let _disposed_at_2318 = dispose(frame); let _disposed_series = dispose_series(series); valid)).

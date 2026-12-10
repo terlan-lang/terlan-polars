@@ -32,9 +32,9 @@ use terlan_polars_native::{
     expression_udf_parameter, fill_nan_values, fill_null_values, fill_null_with_strategy,
     filter_all, filter_constraints, filter_eq, filter_expr, fmt_nanoplot, fmt_number, frames_equal,
     frames_equal_missing, from_rows, gather_rows, gather_rows_every, glimpse, group_agg,
-    group_count, gt, head, height, ipc_custom_metadata, ipc_read_options, ipc_write_options,
-    join as join_frames, join_where, join_with_coalesce, join_with_options, json_read_options,
-    lazy_asof_join, lazy_bottom_rows_by, lazy_cache, lazy_clear_rows,
+    group_count, gt, head, height, int_rows, ipc_custom_metadata, ipc_read_options,
+    ipc_write_options, join as join_frames, join_where, join_with_coalesce, join_with_options,
+    json_read_options, lazy_asof_join, lazy_bottom_rows_by, lazy_cache, lazy_clear_rows,
     lazy_column_approx_unique_counts, lazy_column_lengths, lazy_column_maxima, lazy_column_means,
     lazy_column_medians, lazy_column_minima, lazy_column_non_null_counts, lazy_column_products,
     lazy_column_quantiles, lazy_column_stddevs, lazy_column_sums, lazy_column_unique_counts,
@@ -446,6 +446,7 @@ impl Worker {
             "polars.dataframe.row_hashes_seeded" => self.row_hashes(request.args, true),
             "polars.dataframe.columns" => self.columns(request.args),
             "polars.dataframe.rows" => self.rows(request.args),
+            "polars.dataframe.int_rows" => self.int_rows(request.args),
             "polars.dataframe.schema" => self.schema(request.args),
             "polars.dataframe.dtypes" => self.data_types(request.args),
             "polars.dataframe.column_series" => self.column_series(request.args),
@@ -456,6 +457,7 @@ impl Worker {
             "polars.sql_context.unregister" => self.sql_context_unregister(request.args),
             "polars.sql_context.tables" => self.sql_context_tables(request.args),
             "polars.sql_context.execute" => self.sql_context_execute(request.args),
+            "polars.dataframe.select_sql" => self.dataframe_select_sql(request.args),
             "polars.sql.keywords" => self.sql_keywords(request.args),
             "polars.sql.functions" => self.sql_functions(request.args),
             "polars.sql.table_identifiers" => self.sql_table_identifiers(request.args),
@@ -2906,6 +2908,26 @@ impl Worker {
         }
     }
 
+    fn dataframe_select_sql(&mut self, args: Vec<NativeArg>) -> String {
+        let [NativeArg::Handle(handle), NativeArg::Text(query)] = args.as_slice() else {
+            return protocol_error(
+                "native_bad_args",
+                "select_sql expects a DataFrame handle and SQL query",
+            );
+        };
+        let result = {
+            let dataframe = match self.frame(handle) {
+                Ok(value) => value,
+                Err(error) => return error,
+            };
+            terlan_polars_native::dataframe_select_sql(dataframe, query)
+        };
+        match result {
+            Ok(dataframe) => self.store_result_dataframe(dataframe),
+            Err(error) => adapter_result_error(error.code(), error.message()),
+        }
+    }
+
     fn frames_equal(&self, args: Vec<NativeArg>, missing_equal: bool) -> String {
         let [NativeArg::Handle(left), NativeArg::Handle(right)] = args.as_slice() else {
             return protocol_error(
@@ -3070,6 +3092,26 @@ impl Worker {
         };
         match rows(dataframe, limit) {
             Ok(rows) => format!("result_ok_string_rows {}", encode_string_rows(&rows)),
+            Err(error) => adapter_result_error(error.code(), error.message()),
+        }
+    }
+
+    fn int_rows(&self, args: Vec<NativeArg>) -> String {
+        let [NativeArg::Handle(handle), NativeArg::Int(limit)] = args.as_slice() else {
+            return protocol_error(
+                "native_bad_args",
+                "int_rows expects one DataFrame handle and one integer limit",
+            );
+        };
+        let Ok(limit) = usize::try_from(*limit) else {
+            return adapter_result_error("invalid_limit", "int_rows limit cannot be negative");
+        };
+        let dataframe = match self.frame(handle) {
+            Ok(dataframe) => dataframe,
+            Err(error) => return error,
+        };
+        match int_rows(dataframe, limit) {
+            Ok(rows) => format!("result_ok_int_rows {}", encode_int_rows(&rows)),
             Err(error) => adapter_result_error(error.code(), error.message()),
         }
     }
@@ -8537,6 +8579,13 @@ fn encode_string_rows(rows: &[Vec<String>]) -> String {
         .join(",")
 }
 
+fn encode_int_rows(rows: &[Vec<i64>]) -> String {
+    rows.iter()
+        .map(|row| row.iter().map(i64::to_string).collect::<Vec<_>>().join(","))
+        .collect::<Vec<_>>()
+        .join(";")
+}
+
 fn encode_schema(values: &[TerlanPolarsColumnSchema]) -> String {
     values
         .iter()
@@ -9917,6 +9966,37 @@ mod tests {
             &[handle_arg(&dataframe), int_arg(-1)]
         )))
         .starts_with("result_err "));
+
+        let integers = parse_result_handle(&worker.execute_line(&call_line(
+            "polars.dataframe.select_sql",
+            &[
+                handle_arg(&dataframe),
+                string_arg("SELECT CAST(score AS BIGINT) AS score FROM source"),
+            ],
+        )));
+        assert_eq!(
+            reply_payload(&worker.execute_line(&call_line(
+                "polars.dataframe.int_rows",
+                &[handle_arg(&integers), int_arg(1)],
+            ))),
+            "result_ok_int_rows 10"
+        );
+        assert!(reply_payload(&worker.execute_line(&call_line(
+            "polars.dataframe.int_rows",
+            &[handle_arg(&dataframe), int_arg(1)],
+        )))
+        .starts_with("result_err "));
+        assert!(reply_payload(&worker.execute_line(&call_line(
+            "polars.dataframe.int_rows",
+            &[handle_arg(&integers), int_arg(-1)],
+        )))
+        .starts_with("result_err "));
+    }
+
+    #[test]
+    fn integer_row_encoding_is_stable() {
+        assert_eq!(encode_int_rows(&[vec![1, -2], vec![3, 4]]), "1,-2;3,4");
+        assert_eq!(encode_int_rows(&[]), "");
     }
 
     #[cfg(feature = "real-polars")]

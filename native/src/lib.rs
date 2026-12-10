@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+#![deny(missing_docs)]
 //! Rust adapter skeleton for the external `terlan-polars` package.
 //!
 //! Inputs:
@@ -78,8 +79,8 @@ pub use plot_options::{
 pub use series::*;
 pub use series_extended::*;
 pub use sql::{
-    sql_context_execute, sql_context_new, sql_context_register, sql_context_tables,
-    sql_context_unregister, sql_functions, sql_keywords, sql_table_identifiers,
+    dataframe_select_sql, sql_context_execute, sql_context_new, sql_context_register,
+    sql_context_tables, sql_context_unregister, sql_functions, sql_keywords, sql_table_identifiers,
     TerlanPolarsSqlContext,
 };
 pub use table_style::{
@@ -1090,6 +1091,69 @@ pub fn rows(
             Ok(row.0.into_iter().map(display_value).collect())
         })
         .collect()
+}
+
+/// Returns up to `limit` DataFrame rows as exact signed integers.
+#[cfg(not(feature = "real-polars"))]
+pub fn int_rows(
+    _df: &TerlanPolarsDataFrame,
+    limit: usize,
+) -> Result<Vec<Vec<i64>>, TerlanPolarsError> {
+    validate_rows_limit(limit)?;
+    Err(unavailable_error())
+}
+
+/// Returns up to `limit` real DataFrame rows as exact signed integers.
+#[cfg(feature = "real-polars")]
+pub fn int_rows(
+    df: &TerlanPolarsDataFrame,
+    limit: usize,
+) -> Result<Vec<Vec<i64>>, TerlanPolarsError> {
+    validate_rows_limit(limit)?;
+    validate_rows_managed_budget(df.inner.height().min(limit), df.inner.width())?;
+    (0..df.inner.height().min(limit))
+        .map(|index| {
+            let row = df.inner.get_row(index)?;
+            row.0.into_iter().map(exact_int_value).collect()
+        })
+        .collect()
+}
+
+#[cfg(feature = "real-polars")]
+fn exact_int_value(value: polars::prelude::AnyValue<'_>) -> Result<i64, TerlanPolarsError> {
+    use polars::prelude::AnyValue;
+
+    match value {
+        AnyValue::Int8(value) => Ok(i64::from(value)),
+        AnyValue::Int16(value) => Ok(i64::from(value)),
+        AnyValue::Int32(value) => Ok(i64::from(value)),
+        AnyValue::Int64(value) => Ok(value),
+        AnyValue::UInt8(value) => Ok(i64::from(value)),
+        AnyValue::UInt16(value) => Ok(i64::from(value)),
+        AnyValue::UInt32(value) => Ok(i64::from(value)),
+        AnyValue::UInt64(value) => i64::try_from(value).map_err(|_| {
+            TerlanPolarsError::new(
+                "integer_out_of_range",
+                "unsigned integer cell exceeds the Terlan Int range",
+            )
+        }),
+        AnyValue::Int128(value) => i64::try_from(value).map_err(|_| {
+            TerlanPolarsError::new(
+                "integer_out_of_range",
+                "signed integer cell exceeds the Terlan Int range",
+            )
+        }),
+        AnyValue::UInt128(value) => i64::try_from(value).map_err(|_| {
+            TerlanPolarsError::new(
+                "integer_out_of_range",
+                "unsigned integer cell exceeds the Terlan Int range",
+            )
+        }),
+        value => Err(TerlanPolarsError::new(
+            "dtype_mismatch",
+            format!("integer row materialization requires integer cells, found {value}"),
+        )),
+    }
 }
 
 #[cfg(feature = "real-polars")]
@@ -5941,6 +6005,62 @@ mod tests {
         assert!(validate_rows_managed_budget(1, 65532).is_err());
         assert!(validate_rows_managed_budget(usize::MAX, 6).is_err());
         assert!(validate_rows_managed_budget(1, usize::MAX).is_err());
+    }
+
+    #[test]
+    #[cfg(feature = "real-polars")]
+    fn integer_rows_preserve_exact_values_and_reject_other_cells() {
+        use polars::df;
+        use polars::prelude::AnyValue;
+
+        let frame = TerlanPolarsDataFrame {
+            inner: df!(
+                "signed" => [-2_i64, 3],
+                "unsigned" => [4_u32, 5]
+            )
+            .expect("integer rows fixture"),
+        };
+        assert_eq!(int_rows(&frame, 2).unwrap(), [[-2, 4], [3, 5]]);
+
+        let integer_values = [
+            (AnyValue::Int8(-8), -8),
+            (AnyValue::Int16(-16), -16),
+            (AnyValue::Int32(-32), -32),
+            (AnyValue::Int64(-64), -64),
+            (AnyValue::UInt8(8), 8),
+            (AnyValue::UInt16(16), 16),
+            (AnyValue::UInt32(32), 32),
+            (AnyValue::UInt64(64), 64),
+            (AnyValue::Int128(-128), -128),
+            (AnyValue::UInt128(128), 128),
+        ];
+        for (value, expected) in integer_values {
+            assert_eq!(exact_int_value(value).unwrap(), expected);
+        }
+        assert_eq!(
+            exact_int_value(AnyValue::UInt64(u64::MAX))
+                .unwrap_err()
+                .code(),
+            "integer_out_of_range"
+        );
+        assert_eq!(
+            exact_int_value(AnyValue::Int128(i128::MAX))
+                .unwrap_err()
+                .code(),
+            "integer_out_of_range"
+        );
+        assert_eq!(
+            exact_int_value(AnyValue::UInt128(u128::MAX))
+                .unwrap_err()
+                .code(),
+            "integer_out_of_range"
+        );
+        assert_eq!(
+            exact_int_value(AnyValue::String("not an integer"))
+                .unwrap_err()
+                .code(),
+            "dtype_mismatch"
+        );
     }
 
     #[test]

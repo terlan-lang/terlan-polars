@@ -30,11 +30,11 @@ file_result(result: Result[Unit, FileError]): Result[Unit, String] ->
 child(parent: String, name: String): String ->
     if {
         parent.ends_with("/") -> parent.append(name);
-        true -> parent.append(("/").append(name))
+        true -> parent.append("/".append(name))
     }.
 
 failure(message: String): Bool ->
-    let _printed = eprintln(("error[polars_pytorch_interop]: ").append(message));
+    let _printed = eprintln("error[polars_pytorch_interop]: ".append(message));
     false.
 
 manifest(polars: String, pytorch: String): String ->
@@ -58,10 +58,14 @@ manifest(polars: String, pytorch: String): String ->
     ).
 
 test_command(terlc: String, consumer: String, iris: String): Command ->
-    (((((Process.command(terlc)).with_arguments(["test", child(consumer, "tests")],)).with_working_directory(consumer,)).with_environment([Process.environment_entry("TERLAN_POLARS_IRIS_CSV", iris)],)).with_timeout_ms(Process.limits().maximum_timeout_ms,)).with_output_limit_bytes(16_777_216,).
+    let command = Process.command(terlc).with_arguments(["test", child(consumer, "tests")]);
+    let located = command.with_working_directory(consumer);
+    let configured = located.with_environment([Process.environment_entry("TERLAN_POLARS_IRIS_CSV", iris)]);
+    let bounded = configured.with_timeout_ms(Process.limits().maximum_timeout_ms);
+    bounded.with_output_limit_bytes(16_777_216).
 
 run_test(terlc: String, consumer: String, iris: String): Bool ->
-    case (test_command(terlc, consumer, iris)).run() {
+    case test_command(terlc, consumer, iris).run() {
         Err(reason) -> failure(reason.message);
         Ok(output) ->
             if {

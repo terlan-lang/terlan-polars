@@ -10,10 +10,10 @@ pub scalar_data_type_queries_cross_native_boundary(): Bool ->
         and is_date(DateType)
         and pretty_format(Utf8) == "str"
         and is_integer(data_type_to_physical(DateType))
-        and case data_type_max(Int64) {
+        and (case data_type_max(Int64) {
     Ok(value) -> value == "9223372036854775807";
     Err(_error) -> false
-}.
+}).
 
 @test
 pub nested_data_type_queries_cross_native_boundary(): Bool ->
@@ -23,21 +23,21 @@ pub nested_data_type_queries_cross_native_boundary(): Bool ->
         and contains_list(array)
         and contains_data_type(array, Int64)
         and nesting_level(array) == 2
-        and case array_shape(array) {
+        and (case array_shape(array) {
     Err(_error) -> false;
     Ok(shape) ->
         shape == [3]
-            and case inner_data_type(array) {
+            and (case inner_data_type(array) {
     Err(_error) -> false;
     Ok(inner) ->
         is_list(inner)
             and is_integer(leaf_data_type(array))
-            and case array_leaf_data_type(array) {
+            and (case array_leaf_data_type(array) {
     Ok(array_leaf) -> is_list(array_leaf);
     Err(_error) -> false
-}
-}
-}.
+})
+})
+}).
 
 @test
 pub data_type_leaf_transforms_cross_native_boundary(): Bool ->

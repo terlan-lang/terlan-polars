@@ -45,7 +45,7 @@ pub expression_trees_are_typed_and_declaratively_rewritable(): Bool ->
         _ -> false
     };
     (let expression = alias(add(col("value"), lit(1)), "total");
-(when {
+when {
     Ok(rewritten) <- rewrite(expression, udf);
     Ok(mapped) <- map_children(expression, udf)
 } else {
@@ -54,7 +54,7 @@ pub expression_trees_are_typed_and_declaratively_rewritable(): Bool ->
 meta_nodes(expression).length() == 4
     and meta_children(expression).length() == 1
     and meta_output_name(rewritten) == "total"
-    and meta_output_name(mapped) == "total")).
+    and meta_output_name(mapped) == "total").
 
 @test
 pub constant_integer_extraction_is_checked(): Bool ->

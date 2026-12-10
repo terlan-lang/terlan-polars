@@ -1,6 +1,6 @@
 module polars.SqlContextTest.
 
-import polars.DataFrame.{dispose, dispose_sql_context, read_csv, register_table, sql_context, sql_expr, sql_table_identifiers, sql_tables}.
+import polars.DataFrame.{dispose, dispose_sql_context, height, read_csv, register_table, select_sql, sql_context, sql_expr, sql_table_identifiers, sql_tables}.
 import std.core.Result.{Err, Ok}.
 
 import type polars.DataFrame.{DataFrame, SqlContext}.
@@ -66,3 +66,21 @@ pub standalone_sql_expressions_validate_input(): Bool ->
         _ -> false
     };
     true.
+
+@test
+pub dataframe_sql_projects_without_a_retained_context(): Bool ->
+    case read_csv("test/fixtures/people.csv") {
+        Err(_error) -> false;
+        Ok(dataframe) ->
+            let projected = select_sql(dataframe, "SELECT name FROM source WHERE age = 85");
+            let valid =
+                case projected {
+                    Err(_error) -> false;
+                    Ok(result) ->
+                        let is_match = height(result) == 1;
+                        let _result_disposed = dispose(result);
+                        is_match
+                };
+            let _dataframe_disposed = dispose(dataframe);
+            valid
+    }.

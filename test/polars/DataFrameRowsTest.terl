@@ -1,6 +1,6 @@
 module polars.DataFrameRowsTest.
 
-import polars.DataFrame.{dispose, read_csv, rows}.
+import polars.DataFrame.{dispose, int_rows, read_csv, rows, select_sql}.
 import std.core.Result.{Err, Ok}.
 
 @test
@@ -28,4 +28,26 @@ first_name == "Ada" and first_score == "10" and second_name == "Grace" and secon
                 };
             let _disposed_at_2678 = dispose(df);
             values_are_valid and negative_limit_fails and oversized_limit_fails
+    }.
+
+@test
+pub int_rows_preserves_exact_values_and_rejects_text(): Bool ->
+    case read_csv("test/fixtures/nullable.csv") {
+        Err(_error) -> false;
+        Ok(df) ->
+            let integer_result =
+                case select_sql(df, "SELECT CAST(score AS BIGINT) AS score FROM source") {
+                    Err(_error) -> false;
+                    Ok(integers) ->
+                        let result = int_rows(integers, 1) == Ok([[10]]);
+                        let _disposed_integers = dispose(integers);
+                        result
+                };
+            let text_result =
+                case int_rows(df, 1) {
+                    Err(_error) -> true;
+                    Ok(_unexpected) -> false
+                };
+            let _disposed = dispose(df);
+            integer_result and text_result
     }.

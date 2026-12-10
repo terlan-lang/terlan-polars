@@ -4697,6 +4697,56 @@ rows_native(_df: DataFrame, _limit: Int): Result[List[List[String]], Error] ->
     native.
 
 /**
+ * Materializes a bounded number of exact integer rows.
+ *
+ * Every selected cell must have an integer Polars dtype and fit in `Int`.
+ * Unlike `rows`, this operation does not render or parse text.
+ */
+pub (df: DataFrame) int_rows(limit: Int): Result[List[List[Int]], Error] ->
+    if {
+        limit < 0 or limit > 10_000 -> int_rows_native(df, limit);
+        true -> let count =
+            if {
+                height(df) < limit -> height(df);
+                true -> limit
+            };
+        let capacity = 65_533 / (width(df) + 2);
+        if {
+            count <= capacity or capacity == 0 -> int_rows_native(df, limit);
+            true -> int_rows_window(df, 0, count, capacity)
+        }
+    }.
+
+int_rows_window(
+    df: DataFrame,
+    offset: Int,
+    count: Int,
+    capacity: Int,
+): Result[List[List[Int]], Error] ->
+    if {
+        count <= capacity -> case slice_rows(df, offset, count) {
+            Err(error) -> Err(error);
+            Ok(window) ->
+                let result = int_rows_native(window, count);
+                let _disposed = dispose(window);
+                result
+        };
+        true -> let half = count / 2;
+        case int_rows_window(df, offset, half, capacity) {
+            Err(error) -> Err(error);
+            Ok(left) ->
+                case int_rows_window(df, offset + half, count - half, capacity) {
+                    Err(error) -> Err(error);
+                    Ok(right) -> Ok(left.concat(right))
+                }
+        }
+    }.
+
+@compiler.native {polars.dataframe.int_rows}
+int_rows_native(_df: DataFrame, _limit: Int): Result[List[List[Int]], Error] ->
+    native.
+
+/**
  * Returns the schema of a data frame.
  *
  * Input: one opaque `DataFrame` receiver.
@@ -4790,6 +4840,17 @@ pub (_context: SqlContext) sql_tables(): List[String] ->
  */
 @compiler.native {polars.sql_context.execute}
 pub (_context: SqlContext) sql_query(_query: String): Result[LazyFrame, Error] ->
+    native.
+
+/**
+ * Executes one SQL projection against this DataFrame.
+ *
+ * The frame is exposed to the query as `source`. The temporary SQL context,
+ * logical plan, and collection remain inside one native-helper request, which
+ * avoids one protocol round trip per expression node.
+ */
+@compiler.native {polars.dataframe.select_sql}
+pub (_dataframe: DataFrame) select_sql(_query: String): Result[DataFrame, Error] ->
     native.
 
 /**

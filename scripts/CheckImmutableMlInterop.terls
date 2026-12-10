@@ -37,11 +37,11 @@ file_result(result: Result[Unit, FileError]): Result[Unit, String] ->
 child(parent: String, name: String): String ->
     if {
         parent.ends_with("/") -> parent.append(name);
-        true -> parent.append(("/").append(name))
+        true -> parent.append("/".append(name))
     }.
 
 failure(message: String): Bool ->
-    let _printed = eprintln(("error[immutable_ml_interop]: ").append(message));
+    let _printed = eprintln("error[immutable_ml_interop]: ".append(message));
     false.
 
 option_failure(message: String): Option[String] ->
@@ -53,7 +53,10 @@ output_failure(message: String): Option[Output] ->
     None.
 
 bounded(program: String, arguments: List[String], working_directory: String): Command ->
-    ((((Process.command(program)).with_arguments(arguments)).with_working_directory(working_directory,)).with_timeout_ms(Process.limits().maximum_timeout_ms,)).with_output_limit_bytes(16_777_216,).
+    let command = Process.command(program).with_arguments(arguments);
+    let located = command.with_working_directory(working_directory);
+    let bounded = located.with_timeout_ms(Process.limits().maximum_timeout_ms);
+    bounded.with_output_limit_bytes(16_777_216).
 
 run_output(command: Command): Option[Output] ->
     case command.run() {
@@ -75,18 +78,16 @@ git(repository: String, arguments: List[String]): Command ->
     bounded("git", arguments, repository).
 
 commit(repository: String, name: String): Command ->
-    (git(
-            repository,
+    git(
+        repository,
+        ["commit", "--quiet", "-m", "immutable ".append(name.append(" interop snapshot"))],
+    )
+        .with_environment(
             [
-                "commit",
-                "--quiet",
-                "-m",
-                ("immutable ").append(name.append(" interop snapshot")),
+                Process.environment_entry("GIT_AUTHOR_DATE", "2000-01-01T00:00:00Z"),
+                Process.environment_entry("GIT_COMMITTER_DATE", "2000-01-01T00:00:00Z"),
             ],
-        )).with_environment([
-            Process.environment_entry("GIT_AUTHOR_DATE", "2000-01-01T00:00:00Z"),
-            Process.environment_entry("GIT_COMMITTER_DATE", "2000-01-01T00:00:00Z"),
-        ],).
+        ).
 
 copy_package(source: String, repository: String): Bool ->
     when {
@@ -238,7 +239,8 @@ stage_consumer(
     true.
 
 fetch_command(terlc: String, consumer: String): Command ->
-    (bounded(terlc, ["package", "fetch", consumer], consumer)).with_environment([Process.environment_entry("CARGO_NET_OFFLINE", "true")],).
+    bounded(terlc, ["package", "fetch", consumer], consumer)
+        .with_environment([Process.environment_entry("CARGO_NET_OFFLINE", "true")]).
 
 lockfile_valid(consumer: String): Bool ->
     case File.read_text(child(consumer, "terlan.lock")) {
@@ -253,14 +255,20 @@ lockfile_valid(consumer: String): Bool ->
     }.
 
 cache_only_test_command(terlc: String, consumer: String, libtorch: String): Command ->
-    ((bounded(terlc, ["test", child(consumer, "tests")], consumer)).without_environment([
+    bounded(terlc, ["test", child(consumer, "tests")], consumer)
+        .without_environment(
+            [
                 "TERLAN_POLARS_NATIVE_BOUNDARY_HELPER_PATH",
                 "TERLAN_NDARRAY_NATIVE_BOUNDARY_HELPER_PATH",
                 "TERLAN_PYTORCH_NATIVE_BOUNDARY_HELPER_PATH",
-            ],)).with_environment([
-            Process.environment_entry("CARGO_NET_OFFLINE", "true"),
-            Process.environment_entry("LIBTORCH", libtorch),
-        ],).
+            ],
+        )
+        .with_environment(
+            [
+                Process.environment_entry("CARGO_NET_OFFLINE", "true"),
+                Process.environment_entry("LIBTORCH", libtorch),
+            ],
+        ).
 
 fetch_and_test(terlc: String, repositories: String, consumer: String, libtorch: String): Bool ->
     if {

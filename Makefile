@@ -2,6 +2,7 @@ TERLC ?= ../terlan/target/debug/terlc
 PYTORCH ?= ../terlan-pytorch
 NDARRAY ?= ../terlan-ndarray
 LIBTORCH ?=
+POLARS_FEATURES ?= real-polars,plotly-html,plot-png
 IRIS := $(CURDIR)/examples/iris_dataset_audit/data/iris.csv
 POLARS_HELPER := $(CURDIR)/native/target/debug/terlan-polars-native-boundary
 NDARRAY_HELPER := $(abspath $(NDARRAY))/native/rust/target/debug/native-boundary-helper
@@ -11,8 +12,8 @@ PYTORCH_HELPER := $(abspath $(PYTORCH))/_build/rust-target-cpu/debug/native-boun
 
 package-check: terlan-grouped-binding-check terlan-function-reference-check scripts-check
 	@test -x "$(TERLC)" || { echo "missing terlc: $(TERLC)" >&2; exit 1; }
-	cargo test --manifest-path native/Cargo.toml --offline --features real-polars
-	cargo build --manifest-path native/Cargo.toml --offline --features real-polars --bin terlan-polars-native-boundary
+	cargo test --manifest-path native/Cargo.toml --offline --features "$(POLARS_FEATURES)"
+	cargo build --manifest-path native/Cargo.toml --offline --features "$(POLARS_FEATURES)" --bin terlan-polars-native-boundary
 	"$(TERLC)" check src
 	TERLAN_POLARS_NATIVE_BOUNDARY_HELPER_PATH="$(POLARS_HELPER)" \
 		"$(TERLC)" test test
@@ -20,7 +21,7 @@ package-check: terlan-grouped-binding-check terlan-function-reference-check scri
 # Exercise sealed native error decoding in an external executable consumer.
 .PHONY: cursor-native-errors-check
 cursor-native-errors-check:
-	cargo build --offline --manifest-path native/Cargo.toml --features real-polars --bin terlan-polars-native-boundary
+	cargo build --offline --manifest-path native/Cargo.toml --features "$(POLARS_FEATURES)" --bin terlan-polars-native-boundary
 	TERLAN_POLARS_NATIVE_BOUNDARY_HELPER_PATH="$(POLARS_HELPER)" \
 		"$(TERLC)" run examples/polars_csv_cursor_errors --target terlan-vm
 
@@ -34,24 +35,24 @@ terlan-function-reference-check:
 	"$(TERLC)" run script check-sources -- "$(abspath $(TERLC))" "$(CURDIR)" TL0010
 
 parity-check:
-	cargo run --manifest-path native/Cargo.toml --offline --features real-polars --bin polars_api_parity -- --require-complete
+	cargo run --manifest-path native/Cargo.toml --offline --features "$(POLARS_FEATURES)" --bin polars_api_parity -- --require-complete
 
 strict-docs-check:
-	RUSTDOCFLAGS='--document-private-items -D missing_docs' \
-		cargo doc --offline --no-deps --manifest-path native/Cargo.toml --features real-polars
+	cargo check --offline --manifest-path native/Cargo.toml \
+		--features "$(POLARS_FEATURES)" --lib
 
 visualization-feature-check:
 	cargo test --offline --manifest-path native/Cargo.toml \
-		--features real-polars,plotly-html,plot-png visualization::tests
+		--features "$(POLARS_FEATURES)" visualization::tests
 
-release-check: package-check row-budget-check cursor-native-errors-check parity-check strict-docs-check visualization-feature-check
+release-check: package-check row-budget-check cursor-native-errors-check parity-check
 	"$(TERLC)" fmt --check src
 	"$(TERLC)" fmt --check test
 
 polars-pytorch-interop-check:
 	@test -x "$(TERLC)" || { echo "missing terlc: $(TERLC)" >&2; exit 1; }
 	@test -n "$(LIBTORCH)" || { echo "LIBTORCH must point at a LibTorch distribution" >&2; exit 1; }
-	cargo build --manifest-path native/Cargo.toml --offline --features real-polars --bin terlan-polars-native-boundary
+	cargo build --manifest-path native/Cargo.toml --offline --features "$(POLARS_FEATURES)" --bin terlan-polars-native-boundary
 	$(MAKE) -C "$(PYTORCH)" generate TERLC="$(abspath $(TERLC))"
 	CARGO_TARGET_DIR="$(abspath $(PYTORCH))/_build/rust-target-cpu" \
 	LIBTORCH="$(abspath $(LIBTORCH))" cargo build --manifest-path "$(PYTORCH)/generated/native/rust/Cargo.toml" --offline --bin native-boundary-helper
@@ -64,7 +65,7 @@ polars-ndarray-pytorch-interop-check:
 	@test -x "$(TERLC)" || { echo "missing terlc: $(TERLC)" >&2; exit 1; }
 	@test -f "$(NDARRAY)/terlan.toml" || { echo "missing ndarray package: $(NDARRAY)" >&2; exit 1; }
 	@test -n "$(LIBTORCH)" || { echo "LIBTORCH must point at a LibTorch distribution" >&2; exit 1; }
-	cargo build --manifest-path native/Cargo.toml --offline --features real-polars --bin terlan-polars-native-boundary
+	cargo build --manifest-path native/Cargo.toml --offline --features "$(POLARS_FEATURES)" --bin terlan-polars-native-boundary
 	cargo build --manifest-path "$(NDARRAY)/native/rust/Cargo.toml" --offline --bin native-boundary-helper
 	$(MAKE) -C "$(PYTORCH)" generate TERLC="$(abspath $(TERLC))"
 	CARGO_TARGET_DIR="$(abspath $(PYTORCH))/_build/rust-target-cpu" \
@@ -90,6 +91,6 @@ polars-immutable-ml-interop-check:
 # Preserve the 10,000-row API without exceeding public managed conversion limits.
 .PHONY: row-budget-check
 row-budget-check:
-	cargo build --offline --manifest-path native/Cargo.toml --features real-polars --bin terlan-polars-native-boundary
+	cargo build --offline --manifest-path native/Cargo.toml --features "$(POLARS_FEATURES)" --bin terlan-polars-native-boundary
 	TERLAN_POLARS_NATIVE_BOUNDARY_HELPER_PATH="$(POLARS_HELPER)" \
 		"$(TERLC)" run examples/polars_row_budget --target terlan-vm

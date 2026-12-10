@@ -11,7 +11,7 @@ pub lazy_frame_sets_collect_owned_results(): Bool ->
         _ -> false
     };
     (let plan = lazy(dataframe);
-(when {
+when {
     Ok(one) <- lazyframe_set_new(plan);
     Ok(two) <- lazyframe_set_append(one, plan);
     Ok(results) <- collect_all(two, false);
@@ -36,4 +36,4 @@ let _disposed_two = dispose_lazyframe_set(two);
 let _disposed_one = dispose_lazyframe_set(one);
 let _disposed_plan = release(plan);
 let _disposed_dataframe = dispose(dataframe);
-valid))).
+valid)).

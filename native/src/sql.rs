@@ -1,6 +1,6 @@
 //! SQL query contexts backed by Polars logical plans.
 
-use crate::{TerlanPolarsDataFrame, TerlanPolarsError, TerlanPolarsLazyFrame};
+use crate::{collect_lazy, TerlanPolarsDataFrame, TerlanPolarsError, TerlanPolarsLazyFrame};
 #[cfg(feature = "real-polars")]
 use polars::prelude::IntoLazy;
 
@@ -172,6 +172,35 @@ pub fn sql_context_execute(
         .map_err(|error| sql_error("sql_error", error.to_string()))
 }
 
+/// Executes one SQL projection against a DataFrame in a temporary context.
+///
+/// This is the bounded, single-boundary form for callers that do not need to
+/// retain a multi-table SQL context. It avoids transferring every expression
+/// node across the native helper protocol independently.
+#[cfg(feature = "real-polars")]
+pub fn dataframe_select_sql(
+    dataframe: &TerlanPolarsDataFrame,
+    query: &str,
+) -> Result<TerlanPolarsDataFrame, TerlanPolarsError> {
+    let mut context = sql_context_new();
+    sql_context_register(&context, "source", dataframe)?;
+    let plan = sql_context_execute(&mut context, query)?;
+    collect_lazy(&plan)
+}
+
+/// Executes one SQL projection against a DataFrame in a temporary context.
+#[cfg(not(feature = "real-polars"))]
+pub fn dataframe_select_sql(
+    _dataframe: &TerlanPolarsDataFrame,
+    query: &str,
+) -> Result<TerlanPolarsDataFrame, TerlanPolarsError> {
+    validate_query(query)?;
+    Err(sql_error(
+        "native_unavailable",
+        "SQL execution requires the `real-polars` feature",
+    ))
+}
+
 /// Compiles one SQL statement into a lazy Polars plan.
 #[cfg(not(feature = "real-polars"))]
 pub fn sql_context_execute(
@@ -221,7 +250,7 @@ mod tests {
     use crate::expressions::{compile_many, expr_alias, expr_sql};
     use crate::{collect_lazy, from_rows, height, rows};
     use polars::df;
-    use polars::prelude::IntoLazy;
+    use polars::prelude::{DataFrame, DataType, IntoColumn, IntoLazy, NamedFrom, Series, TimeUnit};
 
     #[test]
     fn sql_context_registers_queries_and_unregisters_tables() {
@@ -271,6 +300,45 @@ mod tests {
             .unwrap_err()
             .code(),
             "invalid_sql_table_name"
+        );
+    }
+
+    #[test]
+    fn dataframe_sql_executes_projection_in_one_boundary() {
+        let datetime = Series::new("DateTime".into(), [1_000_i64])
+            .cast(&DataType::Datetime(TimeUnit::Microseconds, None))
+            .expect("microsecond datetime");
+        let dataframe = TerlanPolarsDataFrame {
+            inner: DataFrame::new(
+                1,
+                vec![
+                    datetime.into_column(),
+                    Series::new("Open".into(), [1.25_f64]).into_column(),
+                    Series::new("High".into(), [1.5_f64]).into_column(),
+                    Series::new("Low".into(), [1.0_f64]).into_column(),
+                    Series::new("Close".into(), [1.375_f64]).into_column(),
+                    Series::new("Volume".into(), [7_i64]).into_column(),
+                ],
+            )
+            .expect("source dataframe"),
+        };
+
+        let projected = dataframe_select_sql(
+            &dataframe,
+            "SELECT CAST(DateTime AS BIGINT) * 1000 + 60 AS TimestampNanos, \
+             CAST(ROUND(Open * 1000000, 0) AS BIGINT) AS Open, \
+             CAST(ROUND(High * 1000000, 0) AS BIGINT) AS High, \
+             CAST(ROUND(Low * 1000000, 0) AS BIGINT) AS Low, \
+             CAST(ROUND(Close * 1000000, 0) AS BIGINT) AS Close, \
+             CAST(Volume AS BIGINT) AS Volume FROM source",
+        )
+        .expect("SQL projection");
+
+        assert_eq!(
+            rows(&projected, 1).expect("projected row"),
+            vec![vec![
+                "1000060", "1250000", "1500000", "1000000", "1375000", "7"
+            ]]
         );
     }
 

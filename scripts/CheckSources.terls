@@ -25,11 +25,11 @@ child(parent: String, name: String): String ->
     }.
 
 failure(message: String): Bool ->
-    let _printed = eprintln(("error[polars_source_check]: ").append(message));
+    let _printed = eprintln("error[polars_source_check]: ".append(message));
     false.
 
 command(context: Context, arguments: List[String]): Command ->
-    let request = (Process.command(context.compiler)).with_arguments(arguments);
+    let request = Process.command(context.compiler).with_arguments(arguments);
     let located = request.with_working_directory(context.repository);
     let bounded = located.with_timeout_ms(600_000);
     bounded.with_output_limit_bytes(16_777_216).
@@ -57,7 +57,7 @@ check_output(label: String, output: Output): Bool ->
 
 run_command(context: Context, arguments: List[String]): Bool ->
     let label = String.join(arguments, " ");
-    case (command(context, arguments)).run() {
+    case command(context, arguments).run() {
         Err(reason) -> failure(String.concat([label, ": ", reason.message]));
         Ok(output) -> check_output(label, output)
     }.
@@ -109,7 +109,7 @@ check(context: Context): Bool ->
         Err(reason) -> failure(reason.message)
     };
     if {
-        not has_script(paths) -> failure(("no Terlan scripts found in ").append(scripts));
+        not has_script(paths) -> failure("no Terlan scripts found in ".append(scripts));
         context.mode != "scripts" and not check_roots(context, ["src", "test", "examples"]) -> false;
         not check_files(context, paths) -> false;
         context.mode == "scripts" -> run_command(context, ["fmt", "--check", scripts]);
@@ -129,7 +129,7 @@ entry(): Bool ->
         {Some(compiler), Some(repository), Some(mode), 3} ->
             if {
                 valid_mode(mode) -> check(Context(compiler = compiler, repository = repository, mode = mode));
-                true -> failure(("unknown validation mode: ").append(mode))
+                true -> failure("unknown validation mode: ".append(mode))
             };
         _ -> failure("expected <terlc> <repository> <scripts|TL0009|TL0010>")
     }.

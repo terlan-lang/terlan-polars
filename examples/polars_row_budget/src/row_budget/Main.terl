@@ -18,7 +18,7 @@ csv_rows(start: Int, count: Int, suffix: String): String ->
         count == 0 -> "";
         count == 1 -> String.concat([start.to_string(), suffix, "\n"]);
         true -> let half = count / 2;
-        (csv_rows(start, half, suffix)).append(csv_rows(start + half, count - half, suffix))
+        csv_rows(start, half, suffix).append(csv_rows(start + half, count - half, suffix))
     }.
 
 ordered(values: List[List[String]], next: Int, end: Int, width: Int): Bool ->
@@ -29,6 +29,20 @@ ordered(values: List[List[String]], next: Int, end: Int, width: Int): Bool ->
                 [first | _cells] ->
                     if {
                         first == next.to_string() and row.length() == width -> ordered(rest, next + 1, end, width);
+                        true -> false
+                    };
+                _ -> false
+            }
+    }.
+
+ordered_ints(values: List[List[Int]], next: Int, end: Int, width: Int): Bool ->
+    case values {
+        [] -> next == end;
+        [row | rest] ->
+            case row {
+                [first | _cells] ->
+                    if {
+                        first == next and row.length() == width -> ordered_ints(rest, next + 1, end, width);
                         true -> false
                     };
                 _ -> false
@@ -52,9 +66,16 @@ let _closed = DataFrame.dispose_csv_cursor(identified.cursor);
 case first {
     Ok(Some(frame)) ->
         let materialized = DataFrame.rows(frame, 10_000);
+        let materialized_ints = DataFrame.int_rows(frame, 10_000);
         let empty = DataFrame.rows(frame, 0) == Ok([]);
+        let empty_ints = DataFrame.int_rows(frame, 0) == Ok([]);
         let negative =
             case DataFrame.rows(frame, -1) {
+                Err(_error) -> true;
+                _ -> false
+            };
+        let negative_ints =
+            case DataFrame.int_rows(frame, -1) {
                 Err(_error) -> true;
                 _ -> false
             };
@@ -63,18 +84,29 @@ case first {
                 Err(_error) -> true;
                 _ -> false
             };
+        let excessive_ints =
+            case DataFrame.int_rows(frame, 10_001) {
+                Err(_error) -> true;
+                _ -> false
+            };
         let retained = DataFrame.height(frame) == count;
         let _disposed = DataFrame.dispose(frame);
-        case materialized {
-            Ok(values) ->
-                ordered(values, 0, count, width)
-                    and eof
-                    and empty
-                    and negative
-                    and excessive
-                    and retained;
-            Err(_error) -> false
+        when {
+            Ok(values) <- materialized;
+            Ok(integer_values) <- materialized_ints
+        } else {
+            _ -> false
         };
+        ordered(values, 0, count, width)
+            and ordered_ints(integer_values, 0, count, width)
+            and eof
+            and empty
+            and empty_ints
+            and negative
+            and negative_ints
+            and excessive
+            and excessive_ints
+            and retained;
     _ -> false
 }).
 
@@ -99,5 +131,5 @@ pub main(): Unit ->
         };
     if {
         valid -> Console.println("POLARS_ROW_BUDGET_OK");
-        true -> (Process.exit_reason(1)).fail()
+        true -> Process.exit_reason(1).fail()
     }.
