@@ -6,8 +6,8 @@ import std.core.Option.{None, Some}.
 import std.core.Result.{Err, Ok}.
 import std.core.Unit.
 
-import type polars.DataFrame.{ColumnSchema}.
-import type polars.{DataFrame}.
+import polars.DataFrame.{ColumnSchema}.
+import polars.{DataFrame}.
 
 pub selected_height_is_two(df: DataFrame): Bool ->
     let columns = List();

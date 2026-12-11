@@ -11,7 +11,7 @@ import std.core.{Int, String}.
 import std.io.{Console, Directory, File}.
 import std.vm.Process.
 
-import type std.collections.List.
+import std.collections.List.
 
 csv_rows(start: Int, count: Int, suffix: String): String ->
     if {

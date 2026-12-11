@@ -7,9 +7,9 @@ import std.core.Result.{Err, Ok}.
 import std.core.Unit.
 import std.io.Console.{println}.
 
-import type polars.DataFrame.{DataFrame, DataTypeField, Expr, Series}.
-import type std.core.Option.{Option}.
-import type std.core.{Error, Result}.
+import polars.DataFrame.{DataFrame, DataTypeField, Expr, Series}.
+import std.core.Option.{Option}.
+import std.core.{Error, Result}.
 
 pub values(): List[String] ->
     let result = List();

@@ -4,8 +4,8 @@ import polars.DataFrame.{all_columns, col, cols, date_format, dispose, dtype_col
 import std.collections.List.
 import std.core.Result.{Err, Ok}.
 
-import type polars.DataFrame.{DataFrame, Expr}.
-import type std.collections.List.
+import polars.DataFrame.{DataFrame, Expr}.
+import std.collections.List.
 
 pub one(value: Expr): List[Expr] ->
     let values = List();

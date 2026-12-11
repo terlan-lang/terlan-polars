@@ -5,7 +5,7 @@ import polars.DataFrame.{dispose as dispose_frame, read_csv, to_array}.
 import pytorch.Tensor.{amax, dispose as dispose_tensor, from_packet, item_float, shape as tensor_shape}.
 import std.core.Result.{Err, Ok}.
 
-import type polars.DataFrame.
+import polars.DataFrame.
 
 @test
 pub immutable_packages_execute_the_transformed_iris_pipeline(): Bool ->

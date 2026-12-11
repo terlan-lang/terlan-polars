@@ -10,10 +10,10 @@ import std.io.Console.{eprintln, println}.
 import std.io.{Directory, File}.
 import std.system.{Arguments, Process}.
 
-import type std.core.Result.
-import type std.io.Directory.DirectoryError.
-import type std.io.File.FileError.
-import type std.system.Process.Command.
+import std.core.Result.
+import std.io.Directory.DirectoryError.
+import std.io.File.FileError.
+import std.system.Process.Command.
 
 directory_result(result: Result[Unit, DirectoryError]): Result[Unit, String] ->
     case result {

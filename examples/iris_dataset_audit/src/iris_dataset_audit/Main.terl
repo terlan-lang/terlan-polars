@@ -6,8 +6,8 @@ import std.core.Result.{Err, Ok}.
 import std.core.Unit.
 import std.io.Console.{println}.
 
-import type polars.DataFrame.
-import type polars.DataFrame.{ColumnSchema}.
+import polars.DataFrame.
+import polars.DataFrame.{ColumnSchema}.
 
 pub schema_is_valid(df: DataFrame): Bool ->
     case schema(df) {

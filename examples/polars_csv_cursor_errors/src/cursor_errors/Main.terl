@@ -10,7 +10,7 @@ import std.core.{Atom, String}.
 import std.io.{Console, Directory, File}.
 import std.vm.Process.
 
-import type polars.DataFrame.CsvBatchCursor.
+import polars.DataFrame.CsvBatchCursor.
 
 large_record(text: String, remaining: Int): String ->
     if {

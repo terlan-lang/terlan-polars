@@ -7,7 +7,7 @@ import std.core.Option.{None, Some}.
 import std.core.Result.{Err, Ok}.
 import std.system.Environment.get.
 
-import type polars.DataFrame.
+import polars.DataFrame.
 
 iris_csv(): String ->
     case get("TERLAN_POLARS_IRIS_CSV") {

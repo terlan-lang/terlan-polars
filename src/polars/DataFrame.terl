@@ -12,9 +12,9 @@ import std.collections.List.
 import std.core.Option.{None, Some}.
 import std.core.Result.{Err, Ok}.
 
-import type std.collections.List.
-import type std.core.{Error, Option, Result}.
-import type std.vm.Bytes.
+import std.collections.List.
+import std.core.{Error, Option, Result}.
+import std.vm.Bytes.
 
 /**
  * DataFrame represents an opaque Polars data frame value.

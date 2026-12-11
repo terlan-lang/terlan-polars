@@ -3,8 +3,8 @@ module polars.DataFramePartitionTest.
 import polars.DataFrame.{dataframe_empty_with_height, dataframe_set_get, dataframe_set_len, dataframe_with_column, dispose, dispose_dataframe_set, height, partition_by, rows, series_from_strings, width}.
 import std.core.Result.{Err, Ok}.
 
-import type polars.DataFrame.
-import type std.core.{Error, Result}.
+import polars.DataFrame.
+import std.core.{Error, Result}.
 
 pub fixture(): Result[DataFrame, Error] ->
     case dataframe_empty_with_height(3) {

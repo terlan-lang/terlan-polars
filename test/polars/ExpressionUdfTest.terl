@@ -3,8 +3,8 @@ module polars.ExpressionUdfTest.
 import polars.DataFrame.{Int64, add, alias, apply_udf, cast_with_options, col, define_udf, extract_i64, extract_usize, fill_null_with_strategy, into_selector, lit, map_children, map_name, meta_children, meta_nodes, meta_output_name, over_with_options, rewrite, sort_by, subtract, to_field, true_div, try_into_selector, udf_parameter}.
 import std.core.Result.{Err, Ok}.
 
-import type polars.DataFrame.Expr.
-import type std.collections.List.
+import polars.DataFrame.Expr.
+import std.collections.List.
 
 no_arguments(): List[Expr] -> [].
 

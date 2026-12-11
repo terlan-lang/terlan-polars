@@ -5,8 +5,8 @@ import std.core.Result.{Err, Ok}.
 import std.core.Unit.
 import std.io.Console.{println}.
 
-import type polars.DataFrame.
-import type std.core.{Error, Result}.
+import polars.DataFrame.
+import std.core.{Error, Result}.
 
 pub validate(result: Result[DataFrame, Error]): Bool ->
     case result {

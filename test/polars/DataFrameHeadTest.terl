@@ -3,7 +3,7 @@ module polars.DataFrameHeadTest.
 import polars.DataFrame.{dispose, head, height, read_csv}.
 import std.core.Result.{Err, Ok}.
 
-import type polars.DataFrame.
+import polars.DataFrame.
 
 pub dispose_false(df: DataFrame): Bool ->
     let _disposed_at_3158 = dispose(df);

@@ -6,8 +6,8 @@ import std.core.Result.{Err, Ok}.
 import std.core.Unit.
 import std.io.Console.{println}.
 
-import type polars.DataFrame.{DataFrame, Expr}.
-import type std.collections.List.
+import polars.DataFrame.{DataFrame, Expr}.
+import std.collections.List.
 
 pub one(value: Expr): List[Expr] ->
     let values = List();
