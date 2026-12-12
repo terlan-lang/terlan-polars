@@ -28,3 +28,20 @@ Native helper SHA-256: `2786abc6299065008f850e30603670b495527cdac19270a75c62f296
 Local logs and full identities are retained in the compiler checkout under
 `target/compiler-push-2026-12-12/polars-head-bounds-*` and
 `polars-native-suite-deferred.json`.
+
+## Hosted follow-up
+
+[CI run 48997322347](https://github.com/terlan-lang/terlan-polars/actions/runs/48997322347)
+validated package commit `5fcf0a0` against remote compiler
+`245944b1285c776230efac39b56554247f03a8e4`. Script checking, lint and formatting
+passed after the import cleanup. The `real-polars,plotly-html,plot-png` native
+suite passed all 224 tests (182 library and 42 worker tests). All 84 Terlan tests,
+the 10,000-row budget example, sealed cursor-error example and API-parity gate
+also passed.
+
+The run then failed at `fmt --check src`: that remote compiler still has the
+formatter predating declaration-head bounds. The pending compiler formatter
+migration must reach remote main before rerunning this gate. This hosted result
+supplies the native-suite evidence missing from the disk-limited local run; it
+does not establish a successful release gate, interop matrix, or validation
+against the final 0.0.11 compiler.
