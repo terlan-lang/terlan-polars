@@ -1,5 +1,7 @@
 # terlan-polars
 
+Requires Terlan 0.0.11 or newer. Generic native facade constraints use declaration-head bounds.
+
 Polars DataFrame integration for Terlan, and the first proof package for
 Terlan's third-party module system.
 

@@ -11,8 +11,6 @@ module polars.DataFrame.
 import std.collections.List.
 import std.core.Option.{None, Some}.
 import std.core.Result.{Err, Ok}.
-
-import std.collections.List.
 import std.core.{Error, Option, Result}.
 import std.vm.Bytes.
 
@@ -84,7 +82,7 @@ pub (cursor: CsvBatchCursor) csv_next_batch(): Result[Option[DataFrame], Error] 
         Err(error) ->
             if {
                 error.code == CsvEndOfStream -> Ok(None);
-                true -> Err(error)
+                _ -> Err(error)
             }
     }.
 
@@ -580,21 +578,21 @@ pub show_versions(): String ->
  * Constructs a variable-width List data type.
  */
 @compiler.native {polars.dtype.list}
-pub list_type[T](_element: T)[DataTypeValue[T]]: NestedDataType ->
+pub list_type[T]<T: DataTypeValue[T]>(_element: T): NestedDataType ->
     native.
 
 /**
  * Constructs a Map data type with explicit key and value types.
  */
 @compiler.native {polars.dtype.map}
-pub map_type[K, V](_key: K, _value: V)[DataTypeValue[K], DataTypeValue[V]]: NestedDataType ->
+pub map_type[K, V]<K: DataTypeValue[K], V: DataTypeValue[V]>(_key: K, _value: V): NestedDataType ->
     native.
 
 /**
  * Constructs a fixed-width Array data type.
  */
 @compiler.native {polars.dtype.array}
-pub array_type[T](_element: T, _width: Int)[DataTypeValue[T]]: NestedDataType ->
+pub array_type[T]<T: DataTypeValue[T]>(_element: T, _width: Int): NestedDataType ->
     native.
 
 /**
@@ -629,7 +627,7 @@ pub datetime_type(_time_unit: DatetimeUnit, _time_zone: String): NestedDataType 
  * Constructs one named Struct field.
  */
 @compiler.native {polars.dtype.field}
-pub data_type_field[T](_name: String, _data_type: T)[DataTypeValue[T]]: DataTypeField ->
+pub data_type_field[T]<T: DataTypeValue[T]>(_name: String, _data_type: T): DataTypeField ->
     native.
 
 /**
@@ -646,409 +644,417 @@ pub struct_type(_fields: List[DataTypeField]): NestedDataType ->
  * the package boundary.
  */
 @compiler.native {polars.dtype.extension}
-pub extension_type[T](_name: String, _storage: T)[DataTypeValue[T]]: NestedDataType ->
+pub extension_type[T]<T: DataTypeValue[T]>(_name: String, _storage: T): NestedDataType ->
     native.
 
 /**
  * Constructs an extension type carrying serialized extension metadata.
  */
 @compiler.native {polars.dtype.extension_metadata}
-pub extension_type[T](
+pub extension_type[T]<T: DataTypeValue[T]>(
     _name: String,
     _metadata: String,
     _storage: T,
-)[DataTypeValue[T]]: NestedDataType ->
+): NestedDataType ->
     native.
 
 /**
  * Formats a data type using Polars' readable nested syntax.
  */
 @compiler.native {polars.dtype.pretty_format}
-pub pretty_format[T](_data_type: T)[DataTypeValue[T]]: String ->
+pub pretty_format[T]<T: DataTypeValue[T]>(_data_type: T): String ->
     native.
 
 /**
  * Returns whether the complete type tree is known.
  */
 @compiler.native {polars.dtype.is_known}
-pub is_known[T](_data_type: T)[DataTypeValue[T]]: Bool ->
+pub is_known[T]<T: DataTypeValue[T]>(_data_type: T): Bool ->
     native.
 
 /**
  * Returns the complete shape of a fixed-size Array type.
  */
 @compiler.native {polars.dtype.get_shape}
-pub array_shape[T](_data_type: T)[DataTypeValue[T]]: Result[List[Int], Error] ->
+pub array_shape[T]<T: DataTypeValue[T]>(_data_type: T): Result[List[Int], Error] ->
     native.
 
 /**
  * Returns the immediate List or Array element type.
  */
 @compiler.native {polars.dtype.inner_dtype}
-pub inner_data_type[T](_data_type: T)[DataTypeValue[T]]: Result[NestedDataType, Error] ->
+pub inner_data_type[T]<T: DataTypeValue[T]>(_data_type: T): Result[NestedDataType, Error] ->
     native.
 
 /**
  * Returns the key type of a Map.
  */
 @compiler.native {polars.dtype.map_key}
-pub map_key_data_type[T](_data_type: T)[DataTypeValue[T]]: Result[NestedDataType, Error] ->
+pub map_key_data_type[T]<T: DataTypeValue[T]>(_data_type: T): Result[NestedDataType, Error] ->
     native.
 
 /**
  * Returns the value type of a Map.
  */
 @compiler.native {polars.dtype.map_value}
-pub map_value_data_type[T](_data_type: T)[DataTypeValue[T]]: Result[NestedDataType, Error] ->
+pub map_value_data_type[T]<T: DataTypeValue[T]>(_data_type: T): Result[NestedDataType, Error] ->
     native.
 
 /**
  * Returns the absolute List or Array leaf type.
  */
 @compiler.native {polars.dtype.leaf_dtype}
-pub leaf_data_type[T](_data_type: T)[DataTypeValue[T]]: NestedDataType ->
+pub leaf_data_type[T]<T: DataTypeValue[T]>(_data_type: T): NestedDataType ->
     native.
 
 /**
  * Returns the absolute leaf type of an Array.
  */
 @compiler.native {polars.dtype.array_leaf_dtype}
-pub array_leaf_data_type[T](_data_type: T)[DataTypeValue[T]]: Result[NestedDataType, Error] ->
+pub array_leaf_data_type[T]<T: DataTypeValue[T]>(_data_type: T): Result[NestedDataType, Error] ->
     native.
 
 /**
  * Replaces every List or Array leaf while preserving the nesting.
  */
 @compiler.native {polars.dtype.cast_leaf}
-pub cast_leaf[T, U](_data_type: T, _target: U)[DataTypeValue[T], DataTypeValue[U]]: NestedDataType ->
+pub cast_leaf[T, U]<T: DataTypeValue[T], U: DataTypeValue[U]>(
+    _data_type: T,
+    _target: U,
+): NestedDataType ->
     native.
 
 /**
  * Returns whether Polars knows that the requested cast is valid.
  */
 @compiler.native {polars.dtype.can_cast_to}
-pub can_cast_to[T, U](
+pub can_cast_to[T, U]<T: DataTypeValue[T], U: DataTypeValue[U]>(
     _data_type: T,
     _target: U,
-)[DataTypeValue[T], DataTypeValue[U]]: Result[Bool, Error] ->
+): Result[Bool, Error] ->
     native.
 
 /**
  * Wraps this data type in one variable-width List level.
  */
 @compiler.native {polars.dtype.implode}
-pub implode[T](_data_type: T)[DataTypeValue[T]]: NestedDataType ->
+pub implode[T]<T: DataTypeValue[T]>(_data_type: T): NestedDataType ->
     native.
 
 /**
  * Converts this type recursively to its physical representation.
  */
 @compiler.native {polars.dtype.to_physical}
-pub data_type_to_physical[T](_data_type: T)[DataTypeValue[T]]: NestedDataType ->
+pub data_type_to_physical[T]<T: DataTypeValue[T]>(_data_type: T): NestedDataType ->
     native.
 
 /**
  * Converts an extension type recursively to its storage representation.
  */
 @compiler.native {polars.dtype.to_storage}
-pub data_type_to_storage[T](_data_type: T)[DataTypeValue[T]]: NestedDataType ->
+pub data_type_to_storage[T]<T: DataTypeValue[T]>(_data_type: T): NestedDataType ->
     native.
 
 /**
  * Returns whether this type can participate in List arithmetic.
  */
 @compiler.native {polars.dtype.is_supported_list_arithmetic_input}
-pub is_supported_list_arithmetic_input[T](_data_type: T)[DataTypeValue[T]]: Bool ->
+pub is_supported_list_arithmetic_input[T]<T: DataTypeValue[T]>(_data_type: T): Bool ->
     native.
 
 /**
  * Returns whether this is a logical rather than physical data type.
  */
 @compiler.native {polars.dtype.is_logical}
-pub is_logical[T](_data_type: T)[DataTypeValue[T]]: Bool ->
+pub is_logical[T]<T: DataTypeValue[T]>(_data_type: T): Bool ->
     native.
 
 /**
  * Returns whether this is a temporal data type.
  */
 @compiler.native {polars.dtype.is_temporal}
-pub is_temporal[T](_data_type: T)[DataTypeValue[T]]: Bool ->
+pub is_temporal[T]<T: DataTypeValue[T]>(_data_type: T): Bool ->
     native.
 
 /**
  * Returns whether this is a primitive data type.
  */
 @compiler.native {polars.dtype.is_primitive}
-pub is_primitive[T](_data_type: T)[DataTypeValue[T]]: Bool ->
+pub is_primitive[T]<T: DataTypeValue[T]>(_data_type: T): Bool ->
     native.
 
 /**
  * Returns whether this is a primitive numeric data type.
  */
 @compiler.native {polars.dtype.is_primitive_numeric}
-pub is_primitive_numeric[T](_data_type: T)[DataTypeValue[T]]: Bool ->
+pub is_primitive_numeric[T]<T: DataTypeValue[T]>(_data_type: T): Bool ->
     native.
 
 /**
  * Returns whether this is the Boolean data type.
  */
 @compiler.native {polars.dtype.is_bool}
-pub is_bool[T](_data_type: T)[DataTypeValue[T]]: Bool ->
+pub is_bool[T]<T: DataTypeValue[T]>(_data_type: T): Bool ->
     native.
 
 /**
  * Returns whether this is a variable-width List.
  */
 @compiler.native {polars.dtype.is_list}
-pub is_list[T](_data_type: T)[DataTypeValue[T]]: Bool ->
+pub is_list[T]<T: DataTypeValue[T]>(_data_type: T): Bool ->
     native.
 
 /**
  * Returns whether this is a Map data type.
  */
 @compiler.native {polars.dtype.is_map}
-pub is_map[T](_data_type: T)[DataTypeValue[T]]: Bool ->
+pub is_map[T]<T: DataTypeValue[T]>(_data_type: T): Bool ->
     native.
 
 /**
  * Returns whether this is a fixed-width Array.
  */
 @compiler.native {polars.dtype.is_array}
-pub is_array[T](_data_type: T)[DataTypeValue[T]]: Bool ->
+pub is_array[T]<T: DataTypeValue[T]>(_data_type: T): Bool ->
     native.
 
 /**
  * Returns whether this is a List, Array, Struct, or nested extension.
  */
 @compiler.native {polars.dtype.is_nested}
-pub is_nested[T](_data_type: T)[DataTypeValue[T]]: Bool ->
+pub is_nested[T]<T: DataTypeValue[T]>(_data_type: T): Bool ->
     native.
 
 /**
  * Returns whether this is a Struct data type.
  */
 @compiler.native {polars.dtype.is_struct}
-pub is_struct[T](_data_type: T)[DataTypeValue[T]]: Bool ->
+pub is_struct[T]<T: DataTypeValue[T]>(_data_type: T): Bool ->
     native.
 
 /**
  * Returns whether this is the Binary data type.
  */
 @compiler.native {polars.dtype.is_binary}
-pub is_binary[T](_data_type: T)[DataTypeValue[T]]: Bool ->
+pub is_binary[T]<T: DataTypeValue[T]>(_data_type: T): Bool ->
     native.
 
 /**
  * Returns whether this is the Date data type.
  */
 @compiler.native {polars.dtype.is_date}
-pub is_date[T](_data_type: T)[DataTypeValue[T]]: Bool ->
+pub is_date[T]<T: DataTypeValue[T]>(_data_type: T): Bool ->
     native.
 
 /**
  * Returns whether this is a Datetime data type.
  */
 @compiler.native {polars.dtype.is_datetime}
-pub is_datetime[T](_data_type: T)[DataTypeValue[T]]: Bool ->
+pub is_datetime[T]<T: DataTypeValue[T]>(_data_type: T): Bool ->
     native.
 
 /**
  * Returns whether this is a Duration data type.
  */
 @compiler.native {polars.dtype.is_duration}
-pub is_duration[T](_data_type: T)[DataTypeValue[T]]: Bool ->
+pub is_duration[T]<T: DataTypeValue[T]>(_data_type: T): Bool ->
     native.
 
 /**
  * Returns whether this is an Object data type in the enabled feature set.
  */
 @compiler.native {polars.dtype.is_object}
-pub is_object[T](_data_type: T)[DataTypeValue[T]]: Bool ->
+pub is_object[T]<T: DataTypeValue[T]>(_data_type: T): Bool ->
     native.
 
 /**
  * Returns whether this is the Null data type.
  */
 @compiler.native {polars.dtype.is_null}
-pub data_type_is_null[T](_data_type: T)[DataTypeValue[T]]: Bool ->
+pub data_type_is_null[T]<T: DataTypeValue[T]>(_data_type: T): Bool ->
     native.
 
 /**
  * Returns whether the type tree contains String or Binary views.
  */
 @compiler.native {polars.dtype.contains_views}
-pub contains_views[T](_data_type: T)[DataTypeValue[T]]: Bool ->
+pub contains_views[T]<T: DataTypeValue[T]>(_data_type: T): Bool ->
     native.
 
 /**
  * Returns whether the type tree contains Categorical storage.
  */
 @compiler.native {polars.dtype.contains_categoricals}
-pub contains_categoricals[T](_data_type: T)[DataTypeValue[T]]: Bool ->
+pub contains_categoricals[T]<T: DataTypeValue[T]>(_data_type: T): Bool ->
     native.
 
 /**
  * Returns whether the type tree contains Enum storage.
  */
 @compiler.native {polars.dtype.contains_enums}
-pub contains_enums[T](_data_type: T)[DataTypeValue[T]]: Bool ->
+pub contains_enums[T]<T: DataTypeValue[T]>(_data_type: T): Bool ->
     native.
 
 /**
  * Returns whether the type tree contains Object storage.
  */
 @compiler.native {polars.dtype.contains_objects}
-pub contains_objects[T](_data_type: T)[DataTypeValue[T]]: Bool ->
+pub contains_objects[T]<T: DataTypeValue[T]>(_data_type: T): Bool ->
     native.
 
 /**
  * Returns whether the type tree contains a variable-width List.
  */
 @compiler.native {polars.dtype.contains_list_recursive}
-pub contains_list[T](_data_type: T)[DataTypeValue[T]]: Bool ->
+pub contains_list[T]<T: DataTypeValue[T]>(_data_type: T): Bool ->
     native.
 
 /**
  * Returns whether the type tree contains an unknown type.
  */
 @compiler.native {polars.dtype.contains_unknown}
-pub contains_unknown[T](_data_type: T)[DataTypeValue[T]]: Bool ->
+pub contains_unknown[T]<T: DataTypeValue[T]>(_data_type: T): Bool ->
     native.
 
 /**
  * Returns whether the type tree contains the requested data type.
  */
 @compiler.native {polars.dtype.contains_dtype_recursive}
-pub contains_data_type[T, U](_data_type: T, _target: U)[DataTypeValue[T], DataTypeValue[U]]: Bool ->
+pub contains_data_type[T, U]<T: DataTypeValue[T], U: DataTypeValue[U]>(
+    _data_type: T,
+    _target: U,
+): Bool ->
     native.
 
 /**
  * Returns whether values of this data type have a total ordering.
  */
 @compiler.native {polars.dtype.is_ord}
-pub is_ordered[T](_data_type: T)[DataTypeValue[T]]: Bool ->
+pub is_ordered[T]<T: DataTypeValue[T]>(_data_type: T): Bool ->
     native.
 
 /**
  * Returns whether this is a Decimal data type.
  */
 @compiler.native {polars.dtype.is_decimal}
-pub is_decimal[T](_data_type: T)[DataTypeValue[T]]: Bool ->
+pub is_decimal[T]<T: DataTypeValue[T]>(_data_type: T): Bool ->
     native.
 
 /**
  * Returns whether this is a floating-point data type.
  */
 @compiler.native {polars.dtype.is_float}
-pub is_float[T](_data_type: T)[DataTypeValue[T]]: Bool ->
+pub is_float[T]<T: DataTypeValue[T]>(_data_type: T): Bool ->
     native.
 
 /**
  * Returns whether this is an integer data type.
  */
 @compiler.native {polars.dtype.is_integer}
-pub is_integer[T](_data_type: T)[DataTypeValue[T]]: Bool ->
+pub is_integer[T]<T: DataTypeValue[T]>(_data_type: T): Bool ->
     native.
 
 /**
  * Returns whether this is a signed integer data type.
  */
 @compiler.native {polars.dtype.is_signed_integer}
-pub is_signed_integer[T](_data_type: T)[DataTypeValue[T]]: Bool ->
+pub is_signed_integer[T]<T: DataTypeValue[T]>(_data_type: T): Bool ->
     native.
 
 /**
  * Returns whether this is an unsigned integer data type.
  */
 @compiler.native {polars.dtype.is_unsigned_integer}
-pub is_unsigned_integer[T](_data_type: T)[DataTypeValue[T]]: Bool ->
+pub is_unsigned_integer[T]<T: DataTypeValue[T]>(_data_type: T): Bool ->
     native.
 
 /**
  * Returns whether this is the String data type.
  */
 @compiler.native {polars.dtype.is_string}
-pub is_string[T](_data_type: T)[DataTypeValue[T]]: Bool ->
+pub is_string[T]<T: DataTypeValue[T]>(_data_type: T): Bool ->
     native.
 
 /**
  * Returns whether this is a Categorical data type.
  */
 @compiler.native {polars.dtype.is_categorical}
-pub is_categorical[T](_data_type: T)[DataTypeValue[T]]: Bool ->
+pub is_categorical[T]<T: DataTypeValue[T]>(_data_type: T): Bool ->
     native.
 
 /**
  * Returns whether this is an Enum data type.
  */
 @compiler.native {polars.dtype.is_enum}
-pub is_enum[T](_data_type: T)[DataTypeValue[T]]: Bool ->
+pub is_enum[T]<T: DataTypeValue[T]>(_data_type: T): Bool ->
     native.
 
 /**
  * Returns whether this is an extension data type.
  */
 @compiler.native {polars.dtype.is_extension}
-pub is_extension[T](_data_type: T)[DataTypeValue[T]]: Bool ->
+pub is_extension[T]<T: DataTypeValue[T]>(_data_type: T): Bool ->
     native.
 
 /**
  * Returns the largest scalar value as lossless text.
  */
 @compiler.native {polars.dtype.max}
-pub data_type_max[T](_data_type: T)[DataTypeValue[T]]: Result[String, Error] ->
+pub data_type_max[T]<T: DataTypeValue[T]>(_data_type: T): Result[String, Error] ->
     native.
 
 /**
  * Returns the smallest scalar value as lossless text.
  */
 @compiler.native {polars.dtype.min}
-pub data_type_min[T](_data_type: T)[DataTypeValue[T]]: Result[String, Error] ->
+pub data_type_min[T]<T: DataTypeValue[T]>(_data_type: T): Result[String, Error] ->
     native.
 
 /**
  * Returns whether the complete nested type consists of Null leaves.
  */
 @compiler.native {polars.dtype.is_nested_null}
-pub is_nested_null[T](_data_type: T)[DataTypeValue[T]]: Bool ->
+pub is_nested_null[T]<T: DataTypeValue[T]>(_data_type: T): Bool ->
     native.
 
 /**
  * Checks schema compatibility and reports whether a cast is required.
  */
 @compiler.native {polars.dtype.matches_schema_type}
-pub matches_schema_type[T, U](
+pub matches_schema_type[T, U]<T: DataTypeValue[T], U: DataTypeValue[U]>(
     _data_type: T,
     _schema_type: U,
-)[DataTypeValue[T], DataTypeValue[U]]: Result[Bool, Error] ->
+): Result[Bool, Error] ->
     native.
 
 /**
  * Returns whether this is an unknown data type.
  */
 @compiler.native {polars.dtype.is_unknown}
-pub is_unknown[T](_data_type: T)[DataTypeValue[T]]: Bool ->
+pub is_unknown[T]<T: DataTypeValue[T]>(_data_type: T): Bool ->
     native.
 
 /**
  * Returns the number of nested List or Array levels.
  */
 @compiler.native {polars.dtype.nesting_level}
-pub nesting_level[T](_data_type: T)[DataTypeValue[T]]: Int ->
+pub nesting_level[T]<T: DataTypeValue[T]>(_data_type: T): Int ->
     native.
 
 /**
  * Returns whether this is an integer, floating-point, or Decimal type.
  */
 @compiler.native {polars.dtype.is_numeric}
-pub is_numeric[T](_data_type: T)[DataTypeValue[T]]: Bool ->
+pub is_numeric[T]<T: DataTypeValue[T]>(_data_type: T): Bool ->
     native.
 
 /**
  * Returns the unsigned integer type with the same numeric bit representation.
  */
 @compiler.native {polars.dtype.numeric_to_unsigned_bit_repr}
-pub unsigned_bit_representation[T](_data_type: T)[DataTypeValue[T]]: Result[NestedDataType, Error] ->
+pub unsigned_bit_representation[T]<T: DataTypeValue[T]>(
+    _data_type: T,
+): Result[NestedDataType, Error] ->
     native.
 
 /**
@@ -1201,14 +1207,14 @@ pub concat_list(_expressions: List[Expr]): Expr ->
  * Generates one integer range from scalar start and end expressions.
  */
 @compiler.native {polars.expr.int_range}
-pub (_start: Expr) int_range[T](_end: Expr, _step: Int, _data_type: T)[DataTypeValue[T]]: Expr ->
+pub (_start: Expr) int_range[T]<T: DataTypeValue[T]>(_end: Expr, _step: Int, _data_type: T): Expr ->
     native.
 
 /**
  * Generates one integer range per row using expression-valued steps.
  */
 @compiler.native {polars.expr.int_ranges}
-pub (_start: Expr) int_ranges[T](_end: Expr, _step: Expr, _data_type: T)[DataTypeValue[T]]: Expr ->
+pub (_start: Expr) int_ranges[T]<T: DataTypeValue[T]>(_end: Expr, _step: Expr, _data_type: T): Expr ->
     native.
 
 /**
@@ -4649,15 +4655,15 @@ pub (_df: DataFrame) columns(): List[String] ->
 pub (df: DataFrame) rows(limit: Int): Result[List[List[String]], Error] ->
     if {
         limit < 0 or limit > 10_000 -> rows_native(df, limit);
-        true -> let count =
+        _ -> let count =
             if {
                 height(df) < limit -> height(df);
-                true -> limit
+                _ -> limit
             };
         let capacity = 65_533 / (width(df) + 2);
         if {
             count <= capacity or capacity == 0 -> rows_native(df, limit);
-            true -> rows_window(df, 0, count, capacity)
+            _ -> rows_window(df, 0, count, capacity)
         }
     }.
 
@@ -4681,7 +4687,7 @@ rows_window(
                 let _disposed = dispose(window);
                 result
         };
-        true -> let half = count / 2;
+        _ -> let half = count / 2;
         case rows_window(df, offset, half, capacity) {
             Err(error) -> Err(error);
             Ok(left) ->
@@ -4705,15 +4711,15 @@ rows_native(_df: DataFrame, _limit: Int): Result[List[List[String]], Error] ->
 pub (df: DataFrame) int_rows(limit: Int): Result[List[List[Int]], Error] ->
     if {
         limit < 0 or limit > 10_000 -> int_rows_native(df, limit);
-        true -> let count =
+        _ -> let count =
             if {
                 height(df) < limit -> height(df);
-                true -> limit
+                _ -> limit
             };
         let capacity = 65_533 / (width(df) + 2);
         if {
             count <= capacity or capacity == 0 -> int_rows_native(df, limit);
-            true -> int_rows_window(df, 0, count, capacity)
+            _ -> int_rows_window(df, 0, count, capacity)
         }
     }.
 
@@ -4731,7 +4737,7 @@ int_rows_window(
                 let _disposed = dispose(window);
                 result
         };
-        true -> let half = count / 2;
+        _ -> let half = count / 2;
         case int_rows_window(df, offset, half, capacity) {
             Err(error) -> Err(error);
             Ok(left) ->
