@@ -6,15 +6,13 @@
  */
 import std.core.Option.{None, Some}.
 import std.core.Result.{Err, Ok}.
-import std.core.{String, Unit}.
+import std.core.{Option, Result, String, Unit}.
 import std.io.Console.{eprintln, println}.
-import std.io.{Directory, File}.
-import std.system.{Arguments, Process}.
-
-import std.core.{Option, Result}.
 import std.io.Directory.DirectoryError.
 import std.io.File.FileError.
+import std.io.{Directory, File}.
 import std.system.Process.{Command, Output}.
+import std.system.{Arguments, Process}.
 
 struct Revisions {
     polars: String,
@@ -37,7 +35,7 @@ file_result(result: Result[Unit, FileError]): Result[Unit, String] ->
 child(parent: String, name: String): String ->
     if {
         parent.ends_with("/") -> parent.append(name);
-        true -> parent.append("/".append(name))
+        _ -> parent.append("/".append(name))
     }.
 
 failure(message: String): Bool ->
@@ -64,7 +62,7 @@ run_output(command: Command): Option[Output] ->
         Ok(output) ->
             if {
                 output.status == 0 -> Some(output);
-                true -> output_failure(String.concat([output.stdout, output.stderr]))
+                _ -> output_failure(String.concat([output.stdout, output.stderr]))
             }
     }.
 
@@ -124,7 +122,7 @@ initialize_repository(repository: String, name: String): Bool ->
         not run_ok(git(repository, ["config", "user.name", "Terlan ML interop gate"])) -> false;
         not run_ok(git(repository, ["config", "user.email", "ml-interop-gate@terlan.invalid"])) -> false;
         not run_ok(git(repository, ["add", "."])) -> false;
-        true -> run_ok(commit(repository, name))
+        _ -> run_ok(commit(repository, name))
     }.
 
 /**
@@ -139,7 +137,7 @@ write_pinned_ndarray(path: String, source: String, repositories: String, pinned:
         );
     if {
         not source.contains(development) -> failure("PyTorch snapshot must declare the reviewed ndarray workspace dependency");
-        true -> case File.write_text(path, source.replace(development, immutable)) {
+        _ -> case File.write_text(path, source.replace(development, immutable)) {
             Err(reason) -> failure(reason.message);
             Ok(Unit) -> true
         }
@@ -169,13 +167,13 @@ snapshot_package(
         not copy_package(source, repository) -> None;
         not pin_ndarray_dependency(repository, repositories, ndarray_revision) -> None;
         not initialize_repository(repository, name) -> None;
-        true -> case run_output(git(repository, ["rev-parse", "HEAD"])) {
+        _ -> case run_output(git(repository, ["rev-parse", "HEAD"])) {
             None -> None;
             Some(output) ->
                 let revision = output.stdout.trim();
                 if {
                     revision == "" -> option_failure("git returned an empty package revision");
-                    true -> Some(revision)
+                    _ -> Some(revision)
                 }
         }
     }.
@@ -250,7 +248,7 @@ lockfile_valid(consumer: String): Bool ->
                 not lockfile.contains("name = \"terlan-polars\"") -> failure("lockfile omits terlan-polars");
                 not lockfile.contains("name = \"terlan-ndarray\"") -> failure("lockfile omits terlan-ndarray");
                 not lockfile.contains("name = \"terlan-pytorch-cxx\"") -> failure("lockfile omits terlan-pytorch-cxx");
-                true -> true
+                _ -> true
             }
     }.
 
@@ -274,7 +272,7 @@ fetch_and_test(terlc: String, repositories: String, consumer: String, libtorch: 
     if {
         not run_ok(fetch_command(terlc, consumer)) -> false;
         not lockfile_valid(consumer) -> false;
-        true -> case Directory.remove_all(repositories) {
+        _ -> case Directory.remove_all(repositories) {
             Err(reason) -> failure(reason.message);
             Ok(Unit) -> run_ok(cache_only_test_command(terlc, consumer, libtorch))
         }
@@ -316,7 +314,7 @@ execute(
     if {
         not stage_consumer(consumer, polars, iris, repositories, revisions) -> false;
         not fetch_and_test(terlc, repositories, consumer, libtorch) -> false;
-        true -> report_success(revisions)
+        _ -> report_success(revisions)
     }.
 
 report_success(revisions: Revisions): Bool ->

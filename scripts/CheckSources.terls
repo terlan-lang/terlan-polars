@@ -8,9 +8,8 @@ import std.core.Result.{Err, Ok}.
 import std.core.{Int, String, Unit}.
 import std.io.Console.{eprintln, println}.
 import std.io.Directory.files_recursive_excluding.
-import std.system.{Arguments, Process}.
-
 import std.system.Process.{Command, Output}.
+import std.system.{Arguments, Process}.
 
 struct Context {
     compiler: String,
@@ -21,7 +20,7 @@ struct Context {
 child(parent: String, name: String): String ->
     if {
         parent.ends_with("/") -> parent.append(name);
-        true -> String.concat([parent, "/", name])
+        _ -> String.concat([parent, "/", name])
     }.
 
 failure(message: String): Bool ->
@@ -40,11 +39,11 @@ print_output(output: Output): Unit ->
     let _stdout =
         if {
             stdout == "" -> Unit;
-            true -> println(stdout)
+            _ -> println(stdout)
         };
     if {
         stderr == "" -> Unit;
-        true -> eprintln(stderr)
+        _ -> eprintln(stderr)
     }.
 
 check_output(label: String, output: Output): Bool ->
@@ -52,7 +51,7 @@ check_output(label: String, output: Output): Bool ->
     let status = output.status;
     if {
         status == 0 -> true;
-        true -> failure(String.concat([label, " exited with status ", status.to_string()]))
+        _ -> failure(String.concat([label, " exited with status ", status.to_string()]))
     }.
 
 run_command(context: Context, arguments: List[String]): Bool ->
@@ -67,9 +66,9 @@ check_file(context: Context, path: String): Bool ->
         context.mode != "scripts" -> run_command(context, ["lint", "--only", context.mode, path]);
         path.ends_with(".terls") -> if {
             not run_command(context, ["check", path]) -> false;
-            true -> run_command(context, ["lint", path])
+            _ -> run_command(context, ["lint", path])
         };
-        true -> run_command(context, ["lint", path])
+        _ -> run_command(context, ["lint", path])
     }.
 
 check_files(context: Context, paths: List[String]): Bool ->
@@ -81,7 +80,7 @@ check_files(context: Context, paths: List[String]): Bool ->
                     and not path.ends_with(".terl")
                     and not path.ends_with(".terli") -> check_files(context, rest);
                 not check_file(context, path) -> false;
-                true -> check_files(context, rest)
+                _ -> check_files(context, rest)
             }
     }.
 
@@ -91,7 +90,7 @@ check_roots(context: Context, roots: List[String]): Bool ->
         [root | rest] ->
             if {
                 not run_command(context, ["lint", "--only", context.mode, child(context.repository, root)]) -> false;
-                true -> check_roots(context, rest)
+                _ -> check_roots(context, rest)
             }
     }.
 
@@ -113,7 +112,7 @@ check(context: Context): Bool ->
         context.mode != "scripts" and not check_roots(context, ["src", "test", "examples"]) -> false;
         not check_files(context, paths) -> false;
         context.mode == "scripts" -> run_command(context, ["fmt", "--check", scripts]);
-        true -> true
+        _ -> true
     }.
 
 valid_mode(mode: String): Bool ->
@@ -129,7 +128,7 @@ entry(): Bool ->
         {Some(compiler), Some(repository), Some(mode), 3} ->
             if {
                 valid_mode(mode) -> check(Context(compiler = compiler, repository = repository, mode = mode));
-                true -> failure("unknown validation mode: ".append(mode))
+                _ -> failure("unknown validation mode: ".append(mode))
             };
         _ -> failure("expected <terlc> <repository> <scripts|TL0009|TL0010>")
     }.

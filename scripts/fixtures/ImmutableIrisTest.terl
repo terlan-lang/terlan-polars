@@ -1,11 +1,10 @@
 module interop.ImmutableIrisTest.
 
 import ndarray.Array.{dispose as dispose_array, export_tensor_packet, import_tensor_packet, live_count, shape as array_shape, transpose}.
+import polars.DataFrame.
 import polars.DataFrame.{dispose as dispose_frame, read_csv, to_array}.
 import pytorch.Tensor.{amax, dispose as dispose_tensor, from_packet, item_float, shape as tensor_shape}.
 import std.core.Result.{Err, Ok}.
-
-import polars.DataFrame.
 
 @test
 pub immutable_packages_execute_the_transformed_iris_pipeline(): Bool ->

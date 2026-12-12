@@ -5,15 +5,13 @@
  */
 import std.core.Option.{None, Some}.
 import std.core.Result.{Err, Ok}.
-import std.core.{String, Unit}.
+import std.core.{Result, String, Unit}.
 import std.io.Console.{eprintln, println}.
-import std.io.{Directory, File}.
-import std.system.{Arguments, Process}.
-
-import std.core.Result.
 import std.io.Directory.DirectoryError.
 import std.io.File.FileError.
+import std.io.{Directory, File}.
 import std.system.Process.Command.
+import std.system.{Arguments, Process}.
 
 directory_result(result: Result[Unit, DirectoryError]): Result[Unit, String] ->
     case result {
@@ -30,7 +28,7 @@ file_result(result: Result[Unit, FileError]): Result[Unit, String] ->
 child(parent: String, name: String): String ->
     if {
         parent.ends_with("/") -> parent.append(name);
-        true -> parent.append("/".append(name))
+        _ -> parent.append("/".append(name))
     }.
 
 failure(message: String): Bool ->
@@ -73,7 +71,7 @@ run_test(terlc: String, consumer: String, iris: String): Bool ->
         Ok(output) ->
             if {
                 output.status != 0 -> failure(String.concat([output.stdout, output.stderr]));
-                true -> let _printed =
+                _ -> let _printed =
                     println(
                         "[terlan-ml-interop] polars-to-ndarray=passed ndarray-transpose=passed ndarray-to-pytorch=passed independent-cleanup=passed",
                     );

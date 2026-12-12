@@ -1,12 +1,11 @@
 module interop.IrisDirectTest.
 
+import polars.DataFrame.
 import polars.DataFrame.{dispose as dispose_frame, read_csv, to_pytorch_packet}.
 import pytorch.Tensor.{amax, dispose as dispose_tensor, from_packet, item_float, shape}.
 import std.core.Option.{None, Some}.
 import std.core.Result.{Err, Ok}.
 import std.system.Environment.get.
-
-import polars.DataFrame.
 
 iris_csv(): String ->
     case get("TERLAN_POLARS_IRIS_CSV") {
