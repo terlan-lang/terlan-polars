@@ -4,18 +4,17 @@
 module cursor_errors.Main.
 
 import polars.DataFrame.
+import polars.DataFrame.{CsvBatchCursor, csv_resume_at, dispose_csv_cursor}.
 import std.core.Option.{None, Some}.
 import std.core.Result.{Err, Ok}.
 import std.core.{Atom, String}.
 import std.io.{Console, Directory, File}.
 import std.vm.Process.
 
-import polars.DataFrame.{CsvBatchCursor, csv_resume_at, dispose_csv_cursor}.
-
 large_record(text: String, remaining: Int): String ->
     if {
         remaining == 0 -> text;
-        true -> large_record(text.append(text), remaining - 1)
+        _ -> large_record(text.append(text), remaining - 1)
     }.
 
 batch_error(cursor: CsvBatchCursor, expected: String): Bool ->
@@ -99,5 +98,5 @@ pub main(): Unit ->
         };
     if {
         valid -> Console.println("POLARS_CURSOR_SEALED_ERRORS_OK");
-        true -> (Process.exit_reason(1)).fail()
+        _ -> Process.exit_reason(1).fail()
     }.

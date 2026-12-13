@@ -1,7 +1,7 @@
 module polars.CsvCursorTest.
 
 import polars.DataFrame.
-import polars.DataFrame.{CsvBatchSize, CsvBatchCursor, InvalidRowOffset, csv_next_batch, csv_resume_at, dispose, dispose_csv_cursor, height, rows}.
+import polars.DataFrame.{CsvBatchCursor, CsvBatchSize, InvalidRowOffset, csv_next_batch, csv_resume_at, dispose, dispose_csv_cursor, height, rows}.
 import std.core.Option.{None, Some}.
 import std.core.Result.{Err, Ok}.
 

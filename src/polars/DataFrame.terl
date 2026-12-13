@@ -82,7 +82,8 @@ csv_cursor_sha256(cursor: CsvBatchCursor): String ->
 pub (cursor: CsvBatchCursor) csv_resume_at(row_offset: Int): Result[IdentifiedCsvCursor, Error] ->
     case csv_resume_at_native(cursor, row_offset) {
         Err(error) -> Err(error);
-        Ok(resumed) -> Ok(IdentifiedCsvCursor {cursor: resumed, sha256: csv_cursor_sha256(resumed)})
+        Ok(resumed) ->
+            Ok(IdentifiedCsvCursor {cursor: resumed, sha256: csv_cursor_sha256(resumed)})
     }.
 
 @compiler.native {polars.csv_cursor.resume_at}
