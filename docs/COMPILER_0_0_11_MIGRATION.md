@@ -1,11 +1,21 @@
 # Terlan 0.0.11 callable bounds migration
 
-The 63 `DataTypeValue` constraints in `DataFrame.terl` now use declaration-head
-bounds. For example, `list_type[T](value: T)[DataTypeValue[T]]` becomes
-`list_type[T]<T: DataTypeValue[T]>(value: T)`. Trait arguments, native symbols,
-parameter order and return types are unchanged. The package now requires 0.0.11.
+All 63 bounded declarations in `DataFrame.terl` now place each trait bound
+beside its type parameter. For example, `list_type[T: DataTypeValue[T]]`
+declares one bounded parameter. `cast_leaf[T: DataTypeValue[T], U: DataTypeValue[U]]`
+declares two. Trait arguments, native symbols, parameter order and return
+types are unchanged. The package requires the square-bracket grammar in 0.0.11.
 
-Validation on 2026-12-12:
+## Validation on 2026-12-13
+
+The 0.0.11 compiler with syntax fingerprint `fnv1a64:e80178e41165e95f`
+accepted the package sources and the formatted DataFrame module. All 84
+Terlan tests across 34 groups passed with the existing real Polars helper.
+The native Rust suite and release interop matrix remain separate gates.
+
+Compiler SHA-256 `d5f6bfb7164701e684072d0c55106f857249c515e151fc87979db0e2b9971809`.
+
+## Earlier validation on 2026-12-12
 
 - Source checking passes on compiler candidate `117c85ee`.
 - Source checking and canonical formatting pass on the development compiler
