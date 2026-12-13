@@ -10,7 +10,26 @@ impl Worker {
             return protocol_error("native_bad_args", "CSV cursor expects path and batch rows");
         };
         let rows = usize::try_from(*rows).unwrap_or(0);
-        match IdentifiedCsvCursor::open(path, rows) {
+        self.store_csv_cursor(IdentifiedCsvCursor::open(path, rows))
+    }
+
+    pub(super) fn csv_cursor_resume_at(&mut self, args: Vec<NativeArg>) -> String {
+        let [handle, NativeArg::Int(offset)] = args.as_slice() else {
+            return protocol_error("native_bad_args", "expected CSV cursor and row offset");
+        };
+        let id = match self.csv_cursor_id(std::slice::from_ref(handle)) {
+            Ok(id) => id,
+            Err(error) => return error,
+        };
+        let resumed = self.csv_cursors[&id].resume_at(*offset);
+        self.store_csv_cursor(resumed)
+    }
+
+    fn store_csv_cursor(
+        &mut self,
+        result: Result<IdentifiedCsvCursor, terlan_polars_native::TerlanPolarsError>,
+    ) -> String {
+        match result {
             Err(error) => adapter_result_error(error.code(), error.message()),
             Ok(cursor) => {
                 self.next_id = self.next_id.saturating_add(1).max(1);

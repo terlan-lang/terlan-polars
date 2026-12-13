@@ -260,6 +260,7 @@ impl Worker {
                 }
             }
             "polars.csv_cursor.open" => self.csv_cursor_open(request.args),
+            "polars.csv_cursor.resume_at" => self.csv_cursor_resume_at(request.args),
             "polars.csv_cursor.next" => self.csv_cursor_next(request.args),
             "polars.csv_cursor.sha256" => self.csv_cursor_sha256(request.args),
             "polars.csv_cursor.dispose" => self.csv_cursor_dispose(request.args),

@@ -250,11 +250,23 @@ defines the schema, including date inference; incompatible later values fail
 and poison the cursor. A failed cursor must be disposed. Caller-retained batch
 frames still retain memory. Use a disk-backed temporary directory for histories.
 
-Cursor error atoms are declared as `CsvBatchSize`, `CsvCursorFailed`,
-`CsvRecordLimit`, and `CsvEndOfStream` in `NativeErrorCode`. This admits native
-error replies to sealed executable atom tables; the EOF code is translated to
-`Ok(None)` by `csv_next_batch`. `make cursor-native-errors-check` exercises all
-four paths in a standalone native consumer without redeclaring those atoms.
+Use `source.cursor.csv_resume_at(row_offset)` to obtain another
+`Result[IdentifiedCsvCursor, Error]` on the same private snapshot. The offset
+counts parsed data rows, excluding the header and blank records. A quoted
+multiline field stays in one row. Zero restarts the stream and the exact row
+count opens at EOF. Negative or past-EOF offsets return `InvalidRowOffset`.
+The helper validates the prefix with the same schema and batching rules in
+linear time and bounded memory. The first resumed batch may be a suffix.
+Both cursors have independent positions and retain the original SHA-256.
+Dispose them separately. The last cursor releases the snapshot, including
+after EOF. Recovery after process exit requires opening a new identified
+source and matching its digest to the checkpoint before resuming.
+
+The sealed executable atom table admits `CsvBatchSize`, `CsvCursorFailed`,
+`CsvRecordLimit`, `CsvEndOfStream` and `InvalidRowOffset` through
+`NativeErrorCode`. The `csv_next_batch` receiver translates EOF to `Ok(None)`.
+Run `make cursor-native-errors-check` to exercise all five paths in a
+standalone native consumer without redeclaring those atoms.
 
 `LazyFrame` values are also helper-owned. Plans support local-file scans,
 expression projections and mutations, ordinary filters and null-preserving

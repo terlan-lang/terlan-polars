@@ -1,7 +1,7 @@
 module polars.CsvCursorTest.
 
 import polars.DataFrame.
-import polars.DataFrame.CsvBatchSize.
+import polars.DataFrame.{CsvBatchSize, CsvBatchCursor, InvalidRowOffset, csv_next_batch, csv_resume_at, dispose, dispose_csv_cursor, height, rows}.
 import std.core.Option.{None, Some}.
 import std.core.Result.{Err, Ok}.
 
@@ -40,4 +40,38 @@ pub csv_cursor_rejects_invalid_batch_size(): Bool ->
         Ok(identified) ->
             let _closed = DataFrame.dispose_csv_cursor(identified.cursor);
             false
+    }.
+
+reject_offset(cursor: CsvBatchCursor, offset: Int): Bool ->
+    case cursor.csv_resume_at(offset) {
+        Err(error) -> error.code == InvalidRowOffset;
+        Ok(resumed) ->
+            let _disposed = resumed.cursor.dispose_csv_cursor();
+            false
+    }.
+
+resumed_rows(cursor: CsvBatchCursor): Bool ->
+    case cursor.csv_next_batch() {
+        Ok(Some(frame)) ->
+            let valid = frame.height() == 1 and frame.rows(1) == Ok([["2024-01-02", "2.5"]]);
+            let _disposed = frame.dispose();
+            valid and cursor.csv_next_batch() == Ok(None);
+        _ -> false
+    }.
+
+@test
+pub csv_resume_preserves_identity_and_outlives_original_cursor(): Bool ->
+    case DataFrame.open_csv_dates_identified("test/fixtures/identified_dates.csv", 2) {
+        Err(_error) -> false;
+        Ok(source) ->
+            let rejected = reject_offset(source.cursor, -1) and reject_offset(source.cursor, 3);
+            let result = source.cursor.csv_resume_at(1);
+            let _closed = source.cursor.dispose_csv_cursor();
+            case result {
+                Err(_error) -> false;
+                Ok(resumed) ->
+                    let valid = resumed_rows(resumed.cursor);
+                    let _disposed = resumed.cursor.dispose_csv_cursor();
+                    rejected and valid and resumed.sha256 == source.sha256
+            }
     }.

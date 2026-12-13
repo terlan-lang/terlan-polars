@@ -72,6 +72,24 @@ csv_cursor_sha256(cursor: CsvBatchCursor): String ->
     native.
 
 /**
+ * Reopens the same private snapshot after row_offset parsed data records.
+ * Zero starts at the first row. The exact row count resumes at EOF.
+ * Negative and past-EOF offsets fail with InvalidRowOffset. Validating the
+ * prefix takes linear time and bounded memory. An offset within a batch
+ * yields its remaining rows first. The source position is unchanged.
+ * Dispose each cursor independently, including after EOF.
+ */
+pub (cursor: CsvBatchCursor) csv_resume_at(row_offset: Int): Result[IdentifiedCsvCursor, Error] ->
+    case csv_resume_at_native(cursor, row_offset) {
+        Err(error) -> Err(error);
+        Ok(resumed) -> Ok(IdentifiedCsvCursor {cursor: resumed, sha256: csv_cursor_sha256(resumed)})
+    }.
+
+@compiler.native {polars.csv_cursor.resume_at}
+csv_resume_at_native(cursor: CsvBatchCursor, row_offset: Int): Result[CsvBatchCursor, Error] ->
+    native.
+
+/**
  * Returns the next independently owned batch, or Ok(None) at EOF.
  * A parse error poisons the cursor; dispose it instead of retrying.
  * Batches remain valid after cursor disposal. Retaining batches retains memory.
@@ -91,7 +109,8 @@ csv_next_batch_native(cursor: CsvBatchCursor): Result[DataFrame, Error] ->
     native.
 
 /**
- * Closes the private snapshot; does not dispose caller-owned batch frames.
+ * Releases one cursor. The final cursor closes the private snapshot.
+ * Caller-owned batch frames remain valid.
  */
 @compiler.native {polars.csv_cursor.dispose}
 pub (cursor: CsvBatchCursor) dispose_csv_cursor(): Unit ->
@@ -155,6 +174,11 @@ pub type Scalar = String | Int | Float | Bool.
  * Invalid requested CSV batch row count.
  */
 pub type CsvBatchSize.
+
+/**
+ * A requested logical row offset is outside the source.
+ */
+pub type InvalidRowOffset.
 
 /**
  * A prior read failed and poisoned the CSV cursor.
@@ -227,7 +251,7 @@ pub type NativeErrorCode =
     | Atom["invalid_row_hash_seed"]
     | Atom["invalid_row_index"]
     | Atom["invalid_row_limit"]
-    | Atom["invalid_row_offset"]
+    | InvalidRowOffset
     | Atom["invalid_row_step"]
     | Atom["invalid_row_width"]
     | Atom["invalid_sample_fraction"]

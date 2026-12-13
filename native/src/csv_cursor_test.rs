@@ -109,3 +109,93 @@ fn full_history_keeps_only_current_batch_and_small_cursor_state() {
     assert_eq!(rows, 100_001);
     assert!(cursor.reader.is_none());
 }
+
+#[test]
+fn resume_counts_parsed_rows_and_preserves_independent_snapshot_readers() {
+    let file =
+        fixture(b"key,value\r\n1,\"a\nline\"\r\n\r\n2,\"b\"\"c\"\r\n3,three\r\n4,four\r\n5,last");
+    let mut original = IdentifiedCsvCursor::open(file.path().to_str().unwrap(), 2).unwrap();
+    std::fs::write(file.path(), b"key,value\n9,replaced\n").unwrap();
+    let digest = original.sha256.clone();
+    assert_eq!(crate::height(&original.next_batch().unwrap().unwrap()), 2);
+    for invalid in [-1, 6, i64::MAX] {
+        assert_eq!(
+            original.resume_at(invalid).err().unwrap().code(),
+            "invalid_row_offset"
+        );
+    }
+    for offset in 0..=5 {
+        let mut resumed = original.resume_at(offset).unwrap();
+        assert_eq!(resumed.sha256, digest);
+        let mut keys = Vec::new();
+        while let Some(batch) = resumed.next_batch().unwrap() {
+            assert!(crate::height(&batch) <= 2);
+            for row in crate::rows(&batch, 2).unwrap() {
+                keys.push(row[0].parse::<i64>().unwrap());
+            }
+        }
+        assert_eq!(keys, (offset + 1..=5).collect::<Vec<_>>());
+        assert!(resumed.next_batch().unwrap().is_none());
+    }
+    assert_eq!(
+        crate::rows(&original.next_batch().unwrap().unwrap(), 2).unwrap()[0][0],
+        "3"
+    );
+    assert_eq!(crate::height(&original.next_batch().unwrap().unwrap()), 1);
+    assert!(original.next_batch().unwrap().is_none());
+    let mut resumed = original.resume_at(1).unwrap();
+    drop(original);
+    let head = resumed.next_batch().unwrap().unwrap();
+    assert_eq!(crate::height(&head), 1);
+    let mut fork = resumed.resume_at(4).unwrap();
+    drop(resumed);
+    assert_eq!(crate::rows(&head, 1).unwrap()[0][1], "b\"c");
+    assert_eq!(
+        crate::rows(&fork.next_batch().unwrap().unwrap(), 1).unwrap()[0][0],
+        "5"
+    );
+}
+
+#[test]
+fn resume_preserves_schema_checks_and_invalid_offsets_do_not_poison_the_source() {
+    let file = fixture(b"value\n1\n2\ntext\n");
+    let mut source = IdentifiedCsvCursor::open(file.path().to_str().unwrap(), 2).unwrap();
+    assert!(source.resume_at(3).is_err());
+    let mut resumed = source.resume_at(1).unwrap();
+    assert_eq!(crate::height(&resumed.next_batch().unwrap().unwrap()), 1);
+    assert!(resumed.next_batch().is_err());
+    assert_eq!(
+        resumed.resume_at(0).err().unwrap().code(),
+        "csv_cursor_failed"
+    );
+    assert_eq!(crate::height(&source.next_batch().unwrap().unwrap()), 2);
+    let empty = fixture(b"value\n");
+    let source = IdentifiedCsvCursor::open(empty.path().to_str().unwrap(), 2).unwrap();
+    assert!(source.resume_at(0).unwrap().next_batch().unwrap().is_none());
+    assert_eq!(
+        source.resume_at(1).err().unwrap().code(),
+        "invalid_row_offset"
+    );
+}
+
+#[test]
+fn interleaved_positions_survive_independent_buffer_refills() {
+    let mut file = fixture(b"id,text\n");
+    for id in 0..60 {
+        writeln!(file, "{id},{}", "x".repeat(65536)).unwrap();
+    }
+    let mut source = IdentifiedCsvCursor::open(file.path().to_str().unwrap(), 10000).unwrap();
+    let mut fork = source.resume_at(16).unwrap();
+    for id in [0, 15, 30, 45] {
+        let batch = source.next_batch().unwrap().unwrap();
+        assert_eq!(crate::height(&batch), 15);
+        assert_eq!(crate::rows(&batch, 1).unwrap()[0][0], id.to_string());
+        if id < 45 {
+            let resumed = fork.next_batch().unwrap().unwrap();
+            let first = if id == 0 { 16 } else { id + 15 };
+            assert_eq!(crate::rows(&resumed, 1).unwrap()[0][0], first.to_string());
+        }
+    }
+    assert!(source.next_batch().unwrap().is_none());
+    assert!(fork.next_batch().unwrap().is_none());
+}

@@ -101,8 +101,24 @@ fn cursor_handles_reject_alias_disposal_foreign_owners_and_wrong_types() {
     assert!(Worker::default()
         .csv_cursor_next(vec![NativeArg::Handle(handle.clone())])
         .starts_with("err "));
+    let resume = |handle: &NativeHandle, offset| {
+        vec![NativeArg::Handle(handle.clone()), NativeArg::Int(offset)]
+    };
+    assert!(Worker::default()
+        .csv_cursor_resume_at(resume(&handle, 0))
+        .starts_with("err "));
+    for invalid in [-1, 3] {
+        assert!(worker
+            .csv_cursor_resume_at(resume(&handle, invalid))
+            .starts_with("result_err "));
+        assert_eq!(worker.csv_cursors.len(), 1);
+        assert!(worker.frames.is_empty());
+    }
     let mut wrong = handle.clone();
     wrong.type_name = DATAFRAME_TYPE.into();
+    assert!(worker
+        .csv_cursor_resume_at(resume(&wrong, 0))
+        .starts_with("err "));
     assert!(worker
         .csv_cursor_next(vec![NativeArg::Handle(wrong)])
         .starts_with("err "));
@@ -114,6 +130,10 @@ fn cursor_handles_reject_alias_disposal_foreign_owners_and_wrong_types() {
         worker.csv_cursor_dispose(vec![NativeArg::Handle(handle.clone())]),
         "ok_unit"
     );
+    assert!(worker
+        .csv_cursor_resume_at(resume(&handle, 0))
+        .starts_with("err "));
+    assert!(worker.csv_cursors.is_empty());
     assert_eq!(
         worker.frames.len(),
         1,
