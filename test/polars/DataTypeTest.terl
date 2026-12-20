@@ -11,9 +11,9 @@ pub scalar_data_type_queries_cross_native_boundary(): Bool ->
         and pretty_format(Utf8) == "str"
         and is_integer(data_type_to_physical(DateType))
         and (case data_type_max(Int64) {
-    Ok(value) -> value == "9223372036854775807";
-    Err(_error) -> false
-}).
+            Ok(value) -> value == "9223372036854775807";
+            Err(_error) -> false
+        }).
 
 @test
 pub nested_data_type_queries_cross_native_boundary(): Bool ->
@@ -24,20 +24,20 @@ pub nested_data_type_queries_cross_native_boundary(): Bool ->
         and contains_data_type(array, Int64)
         and nesting_level(array) == 2
         and (case array_shape(array) {
-    Err(_error) -> false;
-    Ok(shape) ->
-        shape == [3]
-            and (case inner_data_type(array) {
-    Err(_error) -> false;
-    Ok(inner) ->
-        is_list(inner)
-            and is_integer(leaf_data_type(array))
-            and (case array_leaf_data_type(array) {
-    Ok(array_leaf) -> is_list(array_leaf);
-    Err(_error) -> false
-})
-})
-}).
+            Err(_error) -> false;
+            Ok(shape) ->
+                shape == [3]
+                    and (case inner_data_type(array) {
+                        Err(_error) -> false;
+                        Ok(inner) ->
+                            is_list(inner)
+                                and is_integer(leaf_data_type(array))
+                                and (case array_leaf_data_type(array) {
+                                    Ok(array_leaf) -> is_list(array_leaf);
+                                    Err(_error) -> false
+                                })
+                    })
+        }).
 
 @test
 pub data_type_leaf_transforms_cross_native_boundary(): Bool ->
@@ -69,3 +69,11 @@ pub data_type_unsigned_representation_result_is_typed(): Bool ->
 @test
 pub nested_null_classification_crosses_native_boundary(): Bool ->
     is_nested_null(list_type(NullType)).
+
+as_data_type[T: DataTypeValue](value: T): T ->
+    value.data_type_value().
+
+@test
+pub receiver_preserves_scalar_and_nested_types(): Bool ->
+    let nested = list_type(Int64);
+    is_integer(as_data_type(Int64)) and is_list(as_data_type(nested)).

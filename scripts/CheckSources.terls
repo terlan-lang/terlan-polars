@@ -1,4 +1,5 @@
 #!/usr/bin/env -S terlc run
+
 /**
  * Runs package source validation with recursive script discovery and bounded
  * compiler commands. Make owns the dependencies between validation targets.
@@ -89,7 +90,10 @@ check_roots(context: Context, roots: List[String]): Bool ->
         [] -> true;
         [root | rest] ->
             if {
-                not run_command(context, ["lint", "--only", context.mode, child(context.repository, root)]) -> false;
+                not run_command(
+                    context,
+                    ["lint", "--only", context.mode, child(context.repository, root)],
+                ) -> false;
                 _ -> check_roots(context, rest)
             }
     }.

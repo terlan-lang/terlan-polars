@@ -1,10 +1,11 @@
 # Terlan 0.0.11 callable bounds migration
 
-All 63 bounded declarations in `DataFrame.terl` now place each trait bound
-beside its type parameter. For example, `list_type[T: DataTypeValue[T]]`
-declares one bounded parameter. `cast_leaf[T: DataTypeValue[T], U: DataTypeValue[U]]`
-declares two. Trait arguments, native symbols, parameter order and return
-types are unchanged. The package requires the square-bracket grammar in 0.0.11.
+The receiver in `(value: T) data_type_value(): T` identifies the owner of
+`DataTypeValue[T]`. Write `impl DataTypeValue for Int64` and give the
+compiler the owner once in each bound. For example, `list_type[T: DataTypeValue]`
+accepts one data type and `cast_leaf[T: DataTypeValue, U: DataTypeValue]`
+accepts two independent types. Native symbols, argument order and return
+types are unchanged.
 
 ## Validation on 2026-12-13
 

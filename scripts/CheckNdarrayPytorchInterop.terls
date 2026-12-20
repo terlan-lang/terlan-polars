@@ -1,4 +1,5 @@
 #!/usr/bin/env -S terlc run
+
 /**
  * Builds a temporary path-dependent Polars/ndarray/PyTorch consumer and
  * executes the transformed TNXP interop assertion in Terlan.
