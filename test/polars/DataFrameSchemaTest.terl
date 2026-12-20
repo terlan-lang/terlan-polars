@@ -1,11 +1,10 @@
 module polars.DataFrameSchemaTest.
 
 import polars.DataFrame.
+import polars.DataFrame.{ColumnSchema}.
 import std.collections.List.
 import std.core.Option.{None, Some}.
 import std.core.Result.{Err, Ok}.
-
-import polars.DataFrame.{ColumnSchema}.
 
 @test
 pub schema_returns_ordered_typed_entries(): Bool ->

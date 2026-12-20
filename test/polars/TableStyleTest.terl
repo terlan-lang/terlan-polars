@@ -27,11 +27,11 @@ pub declarative_table_style_renders_through_helper(): Bool ->
                     let _disposed = dispose(df);
                     false
             };
-            (let invalid_color_fails =
-    case data_color(gt(), columns("age"), "red;display:none", "#fff") {
-        Err(_error) -> true;
-        Ok(_style) -> false
-    };
-let _disposed = dispose(df);
-invalid_color_fails)
+            let invalid_color_fails =
+                case data_color(gt(), columns("age"), "red;display:none", "#fff") {
+                    Err(_error) -> true;
+                    Ok(_style) -> false
+                };
+            let _disposed = dispose(df);
+            invalid_color_fails
     }.

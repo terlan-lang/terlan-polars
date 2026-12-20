@@ -119,5 +119,6 @@ pub typed_plot_options_cover_line_color_and_bar_facets(): Bool ->
                     let _disposed = dispose(df);
                     false
             };
-            (let _disposed = dispose(df); true)
+            let _disposed = dispose(df);
+            true
     }.

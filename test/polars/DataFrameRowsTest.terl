@@ -10,12 +10,15 @@ pub rows_materializes_bounded_values_and_nulls(): Bool ->
         Ok(df) ->
             let values_are_valid =
                 (when {
-    Ok(values) <- rows(df, 2);
-    [[first_name, first_score], [second_name, second_score]] <- values
-} else {
-    _ -> false
-};
-first_name == "Ada" and first_score == "10" and second_name == "Grace" and second_score == "null");
+                    Ok(values) <- rows(df, 2);
+                    [[first_name, first_score], [second_name, second_score]] <- values
+                } else {
+                    _ -> false
+                };
+                first_name == "Ada"
+                    and first_score == "10"
+                    and second_name == "Grace"
+                    and second_score == "null");
             let negative_limit_fails =
                 case rows(df, -1) {
                     Err(_error) -> true;

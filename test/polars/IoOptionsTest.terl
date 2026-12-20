@@ -11,7 +11,9 @@ pub csv_options_execute_through_native_boundary(): Bool ->
     } else {
         _ -> false
     };
-    (let valid = height(frame) == 1 and width(frame) == 2; let _disposed_at_2346 = dispose(frame); valid).
+    let valid = height(frame) == 1 and width(frame) == 2;
+    let _disposed_at_2346 = dispose(frame);
+    valid.
 
 @test
 pub invalid_io_options_are_typed_errors(): Bool ->

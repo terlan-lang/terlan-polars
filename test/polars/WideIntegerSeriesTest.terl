@@ -13,12 +13,12 @@ pub populated_wide_integer_series_are_lossless(): Bool ->
     } else {
         _ -> false
     };
-    (let valid =
-    series_int128_strings(signed) == Ok(signed_values)
-        and series_uint128_strings(unsigned) == Ok(unsigned_values);
-let _disposed_signed = dispose_series(signed);
-let _disposed_unsigned = dispose_series(unsigned);
-valid).
+    let valid =
+        series_int128_strings(signed) == Ok(signed_values)
+            and series_uint128_strings(unsigned) == Ok(unsigned_values);
+    let _disposed_signed = dispose_series(signed);
+    let _disposed_unsigned = dispose_series(unsigned);
+    valid.
 
 @test
 pub invalid_wide_integer_decimal_is_rejected(): Bool ->

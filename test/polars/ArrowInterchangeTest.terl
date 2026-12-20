@@ -18,5 +18,8 @@ pub arrow_ipc_round_trip_preserves_dataframe_shape(): Bool ->
             } else {
                 _ -> dispose_false(source)
             };
-            (let valid = height(restored) == height(source) and width(restored) == width(source); let _restored_disposed = dispose(restored); let _source_disposed = dispose(source); valid)
+            let valid = height(restored) == height(source) and width(restored) == width(source);
+            let _restored_disposed = dispose(restored);
+            let _source_disposed = dispose(source);
+            valid
     }.

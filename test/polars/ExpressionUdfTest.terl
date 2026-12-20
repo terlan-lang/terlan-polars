@@ -1,10 +1,8 @@
 module polars.ExpressionUdfTest.
 
-import polars.DataFrame.{Int64, add, alias, apply_udf, cast_with_options, col, define_udf, extract_i64, extract_usize, fill_null_with_strategy, into_selector, lit, map_children, map_name, meta_children, meta_nodes, meta_output_name, over_with_options, rewrite, sort_by, subtract, to_field, true_div, try_into_selector, udf_parameter}.
-import std.core.Result.{Err, Ok}.
-
-import polars.DataFrame.Expr.
+import polars.DataFrame.{Expr, Int64, add, alias, apply_udf, cast_with_options, col, define_udf, extract_i64, extract_usize, fill_null_with_strategy, into_selector, lit, map_children, map_name, meta_children, meta_nodes, meta_output_name, over_with_options, rewrite, sort_by, subtract, to_field, true_div, try_into_selector, udf_parameter}.
 import std.collections.List.
+import std.core.Result.{Err, Ok}.
 
 no_arguments(): List[Expr] -> [].
 
@@ -44,17 +42,17 @@ pub expression_trees_are_typed_and_declaratively_rewritable(): Bool ->
     } else {
         _ -> false
     };
-    (let expression = alias(add(col("value"), lit(1)), "total");
-when {
-    Ok(rewritten) <- rewrite(expression, udf);
-    Ok(mapped) <- map_children(expression, udf)
-} else {
-    _ -> false
-};
-meta_nodes(expression).length() == 4
-    and meta_children(expression).length() == 1
-    and meta_output_name(rewritten) == "total"
-    and meta_output_name(mapped) == "total").
+    let expression = alias(add(col("value"), lit(1)), "total");
+    when {
+        Ok(rewritten) <- rewrite(expression, udf);
+        Ok(mapped) <- map_children(expression, udf)
+    } else {
+        _ -> false
+    };
+    meta_nodes(expression).length() == 4
+        and meta_children(expression).length() == 1
+        and meta_output_name(rewritten) == "total"
+        and meta_output_name(mapped) == "total".
 
 @test
 pub constant_integer_extraction_is_checked(): Bool ->
@@ -91,17 +89,19 @@ pub option_bearing_expressions_cross_the_native_boundary(): Bool ->
         and meta_output_name(alias(true_div(col("value"), lit(2)), "ratio")) == "ratio"
         and meta_output_name(alias(cast_with_options(col("value"), "Int8", "overflowing"), "casted")) == "casted"
         and meta_output_name(alias(fill_null_with_strategy(col("value"), "forward", 1), "filled")) == "filled"
-        and meta_output_name(alias(sort_by(col("value"), [col("key")], [false], [true], true), "sorted")) == "sorted"
         and meta_output_name(
-    alias(
-        over_with_options(
-            col("value"),
-            [col("group")],
-            [col("order")],
-            false,
-            true,
-            "groups_to_rows",
-        ),
-        "windowed",
-    ),
-) == "windowed".
+            alias(sort_by(col("value"), [col("key")], [false], [true], true), "sorted"),
+        ) == "sorted"
+        and meta_output_name(
+            alias(
+                over_with_options(
+                    col("value"),
+                    [col("group")],
+                    [col("order")],
+                    false,
+                    true,
+                    "groups_to_rows",
+                ),
+                "windowed",
+            ),
+        ) == "windowed".

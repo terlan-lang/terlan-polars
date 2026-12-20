@@ -12,13 +12,13 @@ pub series_name_and_shape_execute(): Bool ->
     } else {
         _ -> false
     };
-    (let valid =
-    series_name(renamed) == "renamed"
-        and series_len(renamed) == 4
-        and series_chunk_count(renamed) == 1
-        and size_kb > 0.0;
-let _disposed_renamed = dispose_series(renamed);
-valid).
+    let valid =
+        series_name(renamed) == "renamed"
+            and series_len(renamed) == 4
+            and series_chunk_count(renamed) == 1
+            and size_kb > 0.0;
+    let _disposed_renamed = dispose_series(renamed);
+    valid.
 
 @test
 pub series_stable_sort_executes(): Bool ->
